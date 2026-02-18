@@ -1,28 +1,39 @@
-# RaceResult Finder - Guide de Publication
 
-Cette application est prête à être déployée. Voici les étapes pour la publier gratuitement (dans les limites du forfait Spark de Firebase).
+# RaceResult Finder - Guide de Publication Gratuite
 
-## 1. Préparer le code
-L'application est déjà configurée avec `apphosting.yaml` pour fonctionner sur **Firebase App Hosting**.
+Cette application est optimisée pour être publiée gratuitement sur **Firebase Hosting (Plan Spark)**.
 
-## 2. Héberger le code sur GitHub
-Pour utiliser App Hosting, votre code doit être sur un dépôt GitHub (public ou privé).
-1. Créez un nouveau dépôt sur GitHub.
-2. Poussez votre code vers ce dépôt.
+## Option 1 : Firebase Hosting (100% Gratuit)
+Cette méthode ne nécessite aucune carte bancaire et utilise le stockage statique de Firebase.
 
-## 3. Configurer Firebase App Hosting
-1. Allez sur la [Console Firebase](https://console.firebase.google.com/).
-2. Sélectionnez votre projet.
-3. Dans le menu latéral, allez sous **Build** -> **App Hosting**.
-4. Cliquez sur "Commencer" (Get Started).
-5. Connectez votre compte GitHub et sélectionnez votre dépôt.
-6. Configurez les paramètres de déploiement (laissez les valeurs par défaut pour Next.js).
-7. Cliquez sur **Déployer**.
+### 1. Préparer votre ordinateur
+Installez les outils Firebase sur votre machine si ce n'est pas déjà fait :
+```bash
+npm install -g firebase-tools
+```
 
-## 4. Accéder à l'application
-Une fois le déploiement terminé, Firebase vous fournira une URL du type `https://votre-projet.web.app` ou une URL générée aléatoirement par App Hosting.
+### 2. Initialisation (à faire une seule fois)
+Dans le dossier de votre projet :
+```bash
+firebase login
+firebase init hosting
+```
+- Choisissez votre projet Firebase existant.
+- Quel répertoire utiliser ? Répondez : `out`
+- Configurer comme une "single-page app" ? Répondez : `Yes`
+- Configurer les builds automatiques avec GitHub ? Répondez : `No` (ou `Yes` si vous voulez).
+
+### 3. Déploiement
+Chaque fois que vous voulez mettre à jour le site :
+```bash
+npm run build
+firebase deploy
+```
+
+## Option 2 : Vercel (Alternative simple)
+Vous pouvez aussi simplement importer votre dépôt GitHub sur [Vercel](https://vercel.com). C'est gratuit pour les projets personnels et extrêmement rapide.
 
 ---
 
-### Rappel : Gestion des données
-Actuellement, l'application utilise une mémoire locale. Si vous rafraîchissez la page, les données importées seront réinitialisées. Pour une persistance réelle, il faudrait connecter l'application à **Firebase Firestore**.
+### Pourquoi l'export statique ?
+L'export statique transforme votre application Next.js en fichiers HTML/CSS/JS simples. Cela permet de l'héberger sur n'importe quel service gratuit sans avoir besoin d'un serveur Node.js coûteux.
