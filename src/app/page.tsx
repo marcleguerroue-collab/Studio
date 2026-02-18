@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Trophy, User, ClipboardList, FileUp, AlertCircle, Medal } from 'lucide-react';
+import { Search, Trophy, User, ClipboardList, FileUp, AlertCircle, Medal, Trash2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Runner, RaceResult, IndexData } from '@/lib/types';
 import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-utils';
@@ -61,6 +62,17 @@ export default function RaceResultFinder() {
     setIsDataLoaded(true);
   };
 
+  const handleDeleteAll = () => {
+    setRunners([]);
+    setResults([]);
+    setIndices([]);
+    setRunnersInput("");
+    setResultsInput("");
+    setIndicesInput("");
+    setIsDataLoaded(false);
+    setSearchBib("");
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background font-body">
       {/* Header */}
@@ -71,17 +83,17 @@ export default function RaceResultFinder() {
             <h1 className="text-2xl font-headline font-bold tracking-tight">RaceResult Finder</h1>
           </div>
           
-          <div className="relative w-full md:w-80 flex items-center">
+          <div className="relative w-full md:w-60 flex items-center">
             <Search className="absolute left-3 h-5 w-5 text-primary/60" />
             <Input 
-              placeholder="Numéro de dossard..." 
+              placeholder="Dossard..." 
               className="pl-10 h-10 bg-white text-foreground border-none shadow-inner"
               value={searchBib}
               onChange={(e) => setSearchBib(e.target.value)}
             />
           </div>
 
-          <div className="flex gap-2 w-full md:w-auto">
+          <div className="flex flex-wrap gap-2 w-full md:w-auto">
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
@@ -138,7 +150,7 @@ export default function RaceResultFinder() {
               <DialogTrigger asChild>
                 <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
                   <FileUp className="h-4 w-4" />
-                  Importer les fichiers
+                  Importer
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -192,14 +204,37 @@ export default function RaceResultFinder() {
                 </div>
               </DialogContent>
             </Dialog>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" className="bg-red-500/20 hover:bg-red-500/40 text-white border-none gap-2 flex-1 md:flex-none">
+                  <Trash2 className="h-4 w-4" />
+                  Supprimer
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Cette action supprimera définitivement toutes les données importées (coureurs, résultats et indices). Cette action est irréversible.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    Confirmer la suppression
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl mx-auto w-full p-4 md:p-6 lg:p-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-        {!isDataLoaded ? (
-          <div className="h-full flex items-center justify-center">
+        {!isDataLoaded || (runners.length === 0 && results.length === 0 && indices.length === 0) ? (
+          <div className="h-full flex items-center justify-center py-20">
              <div className="text-center space-y-4">
                <FileUp className="h-16 w-16 mx-auto text-muted-foreground opacity-50" />
                <p className="text-xl text-muted-foreground">Veuillez importer vos fichiers de données pour commencer.</p>
@@ -329,7 +364,7 @@ export default function RaceResultFinder() {
                         ) : (
                           <TableRow>
                             <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                              Aucun résultat trouvé. Importez des données pour commencer.
+                              Aucun résultat trouvé.
                             </TableCell>
                           </TableRow>
                         )}
@@ -340,7 +375,7 @@ export default function RaceResultFinder() {
               </Card>
 
               {/* No match warning */}
-              {searchBib && !selectedRunner && (
+              {searchBib && !selectedRunner && runners.length > 0 && (
                 <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg flex items-center gap-3 animate-bounce">
                   <AlertCircle className="h-5 w-5 text-destructive" />
                   <p className="text-sm font-medium text-destructive">
