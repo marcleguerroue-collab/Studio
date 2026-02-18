@@ -1,18 +1,37 @@
 
 # RaceResult Finder - Guide de Publication Gratuite
 
-Cette application est configurée pour être hébergée **gratuitement**. Elle utilise l'exportation statique de Next.js (`output: 'export'`), ce qui permet de transformer l'app en un site web simple (HTML/CSS/JS) sans frais de serveur.
+Cette application est configurée pour être hébergée **gratuitement**. Elle utilise l'exportation statique de Next.js (`output: 'export'`), ce qui transforme l'app en un site web simple (HTML/CSS/JS) sans frais de serveur.
 
-## Option 1 : Firebase Hosting (Plan Spark - 100% Gratuit)
+## Option 1 : Netlify (La méthode la plus simple - Sans ligne de commande)
+
+C'est l'option recommandée si vous voulez une mise en ligne immédiate par glisser-déposer.
+
+### Étapes à suivre :
+1. **Générer le site** : Dans votre terminal (en bas de cet écran), tapez la commande suivante et appuyez sur Entrée :
+   ```bash
+   npm run build
+   ```
+2. **Localiser le dossier** : Une fois la commande terminée, un dossier nommé **`out`** est créé à la racine de votre projet.
+3. **Aller sur Netlify** : Connectez-vous sur [Netlify.com](https://www.netlify.com/) (créez un compte gratuit si besoin).
+4. **Publier** :
+   - Allez dans l'onglet **"Sites"**.
+   - Faites défiler la page jusqu'en bas.
+   - Vous verrez une zone grise avec le message : *"Want to deploy a new site without connecting to Git? **Drag and drop your site folder here**"*.
+   - Prenez votre dossier **`out`** sur votre ordinateur et faites-le glisser directement dans cette zone.
+5. **C'est en ligne !** Netlify vous donnera immédiatement une URL publique.
+
+---
+
+## Option 2 : Firebase Hosting (Plan Spark - 100% Gratuit)
 
 ### 1. Installer les outils Firebase
-Si vous ne l'avez pas encore fait :
+Si vous ne l'avez pas encore fait sur votre machine :
 ```bash
 npm install -g firebase-tools
 ```
 
-### 2. Initialiser le projet
-Ouvrez un terminal dans le dossier du projet :
+### 2. Initialiser et Publier
 ```bash
 firebase login
 firebase init hosting
@@ -22,25 +41,11 @@ firebase init hosting
 - **Single-page app** : Répondez `Yes`.
 - **GitHub Action** : Répondez `No`.
 
-### 3. Construire et Publier
+Puis lancez :
 ```bash
 npm run build
 firebase deploy
 ```
-
----
-
-## Option 2 : Netlify (L'alternative la plus simple)
-
-Netlify est une plateforme gratuite et ultra-rapide pour héberger ce type d'application.
-
-### Méthode "Glisser-Déposer" (Sans ligne de commande) :
-1. Dans votre terminal, lancez : `npm run build`
-2. Un dossier nommé `out` va apparaître à la racine de votre projet.
-3. Allez sur [Netlify.com](https://www.netlify.com/) et créez un compte gratuit.
-4. Allez dans l'onglet **Sites** et cherchez la zone "Want to deploy a new site without connecting to Git? **Drag and drop your site folder here**".
-5. Glissez le dossier **`out`** directement dans cette zone.
-6. Votre site est en ligne en quelques secondes !
 
 ---
 
