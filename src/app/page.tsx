@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Trophy, User, ClipboardList, FileUp, AlertCircle, Medal, Trash2, Lock, LogOut, CheckCircle2 } from 'lucide-react';
+import { Search, Trophy, User, ClipboardList, FileUp, Medal, Trash2, Lock, LogOut, CheckCircle2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -116,12 +116,12 @@ export default function RaceResultFinder() {
   }, [results, runners, selectedRunner]);
 
   const handleImport = () => {
-    let imported = false;
-    if (runnersInput) { setRunners(parseRunnersCsv(runnersInput)); imported = true; }
-    if (resultsInput) { setResults(parseResultsCsv(resultsInput)); imported = true; }
-    if (indicesInput) { setIndices(parseIndicesCsv(indicesInput)); imported = true; }
+    let importedCount = 0;
+    if (runnersInput) { setRunners(parseRunnersCsv(runnersInput)); importedCount++; }
+    if (resultsInput) { setResults(parseResultsCsv(resultsInput)); importedCount++; }
+    if (indicesInput) { setIndices(parseIndicesCsv(indicesInput)); importedCount++; }
     
-    if (imported) {
+    if (importedCount > 0) {
       setIsDataLoaded(true);
       toast({
         title: "Importation réussie",
@@ -243,7 +243,7 @@ export default function RaceResultFinder() {
                     <DialogHeader>
                       <DialogTitle>Mise à jour des fichiers</DialogTitle>
                       <DialogDescription>
-                        Collez le contenu de vos fichiers CSV ci-dessous.
+                        Collez le contenu de vos fichiers CSV ci-dessous (Coureurs, Résultats, Indices).
                       </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-6 py-4">
