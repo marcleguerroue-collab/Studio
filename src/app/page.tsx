@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Trophy, User, ClipboardList, Settings, FileUp, AlertCircle } from 'lucide-react';
+import { Search, Trophy, User, ClipboardList, Settings, FileUp, AlertCircle, Medal } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Runner, RaceResult, IndexData } from '@/lib/types';
 import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-utils';
@@ -27,9 +26,9 @@ export default function RaceResultFinder() {
 
   useEffect(() => {
     // Load default data for demo
-    const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104";
-    const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12";
-    const defaultIndices = "Doe,John,85\nSmith,Alice,92\nBrown,Charlie,78\nGarcia,Maria,88";
+    const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
+    const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
+    const defaultIndices = "Doe,John,85\nSmith,Alice,92\nBrown,Charlie,78\nGarcia,Maria,88\nWilson,David,82\nTaylor,Emma,95";
     
     setRunners(parseRunnersCsv(defaultRunners));
     setResults(parseResultsCsv(defaultResults));
@@ -42,18 +41,18 @@ export default function RaceResultFinder() {
     return runners.find(r => r.num_dossard === searchBib);
   }, [searchBib, runners]);
 
-  const runnerResults = useMemo(() => {
-    if (!selectedRunner) return [];
-    return results.filter(res => 
-      res.nom.toLowerCase() === selectedRunner.nom.toLowerCase() && 
-      res.prenom.toLowerCase() === selectedRunner.prenom.toLowerCase()
-    );
-  }, [selectedRunner, results]);
-
-  const runnerIndex = useMemo(() => {
-    if (!selectedRunner) return null;
-    return indices.find(ind => ind.id === selectedRunner.id);
-  }, [selectedRunner, indices]);
+  const topFiveIndices = useMemo(() => {
+    return [...indices]
+      .sort((a, b) => parseFloat(b.indice) - parseFloat(a.indice))
+      .slice(0, 5)
+      .map(indexItem => {
+        const runner = runners.find(r => r.id === indexItem.id);
+        return {
+          ...indexItem,
+          num_dossard: runner?.num_dossard || "N/A"
+        };
+      });
+  }, [indices, runners]);
 
   const handleImport = () => {
     if (runnersInput) setRunners(parseRunnersCsv(runnersInput));
@@ -72,67 +71,116 @@ export default function RaceResultFinder() {
             <h1 className="text-2xl font-headline font-bold tracking-tight">RaceResult Finder</h1>
           </div>
           
-          <div className="relative w-full md:w-96 flex items-center">
+          <div className="relative w-full md:w-80 flex items-center">
             <Search className="absolute left-3 h-5 w-5 text-primary/60" />
             <Input 
-              placeholder="Saisir un numéro de dossard..." 
-              className="pl-10 h-11 bg-white text-foreground border-none shadow-inner"
+              placeholder="Numéro de dossard..." 
+              className="pl-10 h-10 bg-white text-foreground border-none shadow-inner"
               value={searchBib}
               onChange={(e) => setSearchBib(e.target.value)}
             />
-            {searchBib && (
-              <Badge variant="secondary" className="absolute right-3 bg-accent text-accent-foreground font-bold animate-in fade-in zoom-in duration-200">
-                Bib #{searchBib}
-              </Badge>
-            )}
           </div>
 
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2">
-                <Settings className="h-4 w-4" />
-                Données
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Importation de données CSV</DialogTitle>
-                <DialogDescription>
-                  Collez le contenu de vos fichiers CSV ici (Format: Nom, Prenom, Valeur)
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-6 py-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Coureurs (Nom, Prenom, Dossard)</label>
-                  <Textarea 
-                    placeholder="Doe, John, 101" 
-                    value={runnersInput} 
-                    onChange={e => setRunnersInput(e.target.value)} 
-                    className="h-24 font-mono text-xs"
-                  />
+          <div className="flex gap-2 w-full md:w-auto">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
+                  <Medal className="h-4 w-4" />
+                  Top 5
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Trophy className="h-5 w-5 text-accent" />
+                    Top 5 Meilleurs Indices
+                  </DialogTitle>
+                  <DialogDescription>
+                    Classement des coureurs par indice de performance décroissant.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="mt-4">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-12">Rang</TableHead>
+                        <TableHead>Coureur</TableHead>
+                        <TableHead>Dossard</TableHead>
+                        <TableHead className="text-right text-primary font-bold">Indice</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {topFiveIndices.length > 0 ? (
+                        topFiveIndices.map((item, index) => (
+                          <TableRow key={item.id} className={index === 0 ? 'bg-accent/10' : ''}>
+                            <TableCell className="font-bold">
+                              {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+                            </TableCell>
+                            <TableCell>{item.prenom} {item.nom}</TableCell>
+                            <TableCell><Badge variant="outline">#{item.num_dossard}</Badge></TableCell>
+                            <TableCell className="text-right font-black text-primary">{item.indice}</TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                            Aucune donnée disponible.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Résultats (Nom, Prenom, Temps, Course, Date)</label>
-                  <Textarea 
-                    placeholder="Doe, John, 00:45:12, City Run, 2023-10-12" 
-                    value={resultsInput} 
-                    onChange={e => setResultsInput(e.target.value)} 
-                    className="h-24 font-mono text-xs"
-                  />
+              </DialogContent>
+            </Dialog>
+
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
+                  <Settings className="h-4 w-4" />
+                  Données
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Importation de données CSV</DialogTitle>
+                  <DialogDescription>
+                    Collez le contenu de vos fichiers CSV ici (Format: Nom, Prenom, Valeur)
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-6 py-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Coureurs (Nom, Prenom, Dossard)</label>
+                    <Textarea 
+                      placeholder="Doe, John, 101" 
+                      value={runnersInput} 
+                      onChange={e => setRunnersInput(e.target.value)} 
+                      className="h-24 font-mono text-xs"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Résultats (Nom, Prenom, Temps, Course, Date)</label>
+                    <Textarea 
+                      placeholder="Doe, John, 00:45:12, City Run, 2023-10-12" 
+                      value={resultsInput} 
+                      onChange={e => setResultsInput(e.target.value)} 
+                      className="h-24 font-mono text-xs"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Indices (Nom, Prenom, Indice)</label>
+                    <Textarea 
+                      placeholder="Doe, John, 85" 
+                      value={indicesInput} 
+                      onChange={e => setIndicesInput(e.target.value)} 
+                      className="h-24 font-mono text-xs"
+                    />
+                  </div>
+                  <Button onClick={handleImport} className="w-full h-11">Mettre à jour la base de données</Button>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Indices (Nom, Prenom, Indice)</label>
-                  <Textarea 
-                    placeholder="Doe, John, 85" 
-                    value={indicesInput} 
-                    onChange={e => setIndicesInput(e.target.value)} 
-                    className="h-24 font-mono text-xs"
-                  />
-                </div>
-                <Button onClick={handleImport} className="w-full h-11">Mettre à jour la base de données</Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </header>
 
@@ -170,10 +218,12 @@ export default function RaceResultFinder() {
                         </div>
                       </div>
                       
-                      {runnerIndex && (
+                      {indices.find(ind => ind.id === selectedRunner.id) && (
                         <div className="bg-primary/5 p-4 rounded-lg border border-primary/10 mt-6">
                           <p className="text-xs text-primary/60 uppercase font-bold">Indice de Performance</p>
-                          <p className="text-4xl font-black text-primary mt-1">{runnerIndex.indice}</p>
+                          <p className="text-4xl font-black text-primary mt-1">
+                            {indices.find(ind => ind.id === selectedRunner.id)?.indice}
+                          </p>
                         </div>
                       )}
                     </div>
