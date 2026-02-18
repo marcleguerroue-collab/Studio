@@ -110,7 +110,7 @@ export default function RaceResultFinder() {
       );
     }
 
-    // Sort by date descending and take only the last 5
+    // Sort by date descending
     list.sort((a, b) => b.date.localeCompare(a.date));
     return list.slice(0, 5);
   }, [results, runners, selectedRunner]);
@@ -180,21 +180,23 @@ export default function RaceResultFinder() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-background font-body">
+    <div className="min-h-screen flex flex-col bg-slate-50 font-body">
       <Toaster />
       {/* Header */}
-      <header className="bg-primary text-primary-foreground py-4 px-6 shadow-md border-b">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <header className="bg-[#3f51b5] text-white py-4 px-6 shadow-md border-b sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
-            <Trophy className="h-8 w-8 text-accent" />
-            <h1 className="text-2xl font-bold tracking-tight">RaceResult Finder</h1>
+            <div className="bg-white rounded-full p-1.5">
+              <Trophy className="h-6 w-6 text-[#3f51b5]" />
+            </div>
+            <h1 className="text-xl font-bold tracking-tight">RaceResult Finder</h1>
           </div>
           
-          <div className="relative w-full md:w-60 flex items-center">
-            <Search className="absolute left-3 h-5 w-5 text-primary/60" />
+          <div className="relative w-full md:w-80 flex items-center">
+            <Search className="absolute left-3 h-4 w-4 text-slate-400" />
             <Input 
               placeholder="Rechercher Dossard..." 
-              className="pl-10 h-10 bg-white text-foreground border-none shadow-inner"
+              className="pl-10 h-10 bg-white text-slate-900 border-none rounded-md"
               value={searchBib}
               onChange={(e) => setSearchBib(e.target.value)}
             />
@@ -203,7 +205,7 @@ export default function RaceResultFinder() {
           <div className="flex flex-wrap gap-2 w-full md:w-auto">
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
+                <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
                   <Medal className="h-4 w-4" />
                   Top 5 Indices
                 </Button>
@@ -231,10 +233,10 @@ export default function RaceResultFinder() {
             </Dialog>
 
             {isAdmin ? (
-              <>
+              <div className="flex gap-2">
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
+                    <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
                       <FileUp className="h-4 w-4" />
                       Importer
                     </Button>
@@ -269,7 +271,7 @@ export default function RaceResultFinder() {
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="bg-red-500/20 hover:bg-red-500/40 text-white border-none gap-2 flex-1 md:flex-none">
+                    <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
                       <Trash2 className="h-4 w-4" />
                       Supprimer
                     </Button>
@@ -289,11 +291,11 @@ export default function RaceResultFinder() {
                 <Button variant="ghost" size="icon" onClick={handleLogout} className="text-white hover:bg-white/10">
                   <LogOut className="h-5 w-5" />
                 </Button>
-              </>
+              </div>
             ) : (
               <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2">
+                  <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
                     <Lock className="h-4 w-4" />
                     Admin
                   </Button>
@@ -320,149 +322,148 @@ export default function RaceResultFinder() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-4 md:p-6 lg:p-8">
+      <main className="flex-1 max-w-5xl mx-auto w-full p-6 space-y-6">
         {!isDataLoaded || (runners.length === 0 && results.length === 0 && indices.length === 0) ? (
           <div className="h-full flex items-center justify-center py-20">
              <div className="text-center space-y-4">
-               <FileUp className="h-16 w-16 mx-auto text-muted-foreground opacity-30" />
-               <p className="text-xl text-muted-foreground">La base de données est vide. Connectez-vous en Admin pour importer des fichiers.</p>
+               <FileUp className="h-16 w-16 mx-auto text-slate-300" />
+               <p className="text-xl text-slate-500">La base de données est vide. Connectez-vous en Admin pour importer des fichiers.</p>
              </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="space-y-6">
-              {/* Global Stats moved up */}
-              <Card className="shadow-lg border-l-4 border-l-primary">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2">
-                    <ClipboardList className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Statistiques Globales</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="p-4 bg-primary/5 rounded-md border border-primary/10">
-                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Total Coureurs</p>
-                    <p className="text-4xl font-black text-primary">{runners.length}</p>
-                  </div>
-                </CardContent>
-              </Card>
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Global Stats - Full Width */}
+            <Card className="shadow-sm border-none bg-white">
+              <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-4">
+                <div className="flex items-center gap-2">
+                  <ClipboardList className="h-4 w-4 text-[#3f51b5]" />
+                  <CardTitle className="text-sm font-semibold text-slate-900">Statistiques Globales</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-2">
+                <div className="p-6 bg-slate-50 rounded-lg">
+                  <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-1">Total Coureurs</p>
+                  <p className="text-5xl font-bold text-[#3f51b5]">{runners.length}</p>
+                </div>
+              </CardContent>
+            </Card>
 
-              {/* Runner Profile below Stats */}
-              <Card className="border-t-4 border-t-primary shadow-lg overflow-hidden">
-                <CardHeader className="bg-muted/30 pb-4">
-                  <div className="flex items-center gap-2">
-                    <User className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Profil Coureur</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-6">
-                  {selectedRunner ? (
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <p className="text-2xl font-bold text-primary">{selectedRunner.prenom} {selectedRunner.nom}</p>
-                          <p className="text-sm text-muted-foreground uppercase tracking-widest font-semibold mt-1">Dossard #{selectedRunner.num_dossard}</p>
-                        </div>
-                        <div className="bg-accent h-12 w-12 rounded-full flex items-center justify-center shadow-md">
-                           <span className="text-accent-foreground font-black text-xl">{selectedRunner.num_dossard}</span>
-                        </div>
+            {/* Runner Profile - Full Width */}
+            <Card className="shadow-sm border-none bg-white">
+              <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-4">
+                <div className="flex items-center gap-2">
+                  <User className="h-4 w-4 text-[#3f51b5]" />
+                  <CardTitle className="text-sm font-semibold text-slate-900">Profil Coureur</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-2 pb-12">
+                {selectedRunner ? (
+                  <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <p className="text-3xl font-bold text-slate-900">{selectedRunner.prenom} {selectedRunner.nom}</p>
+                        <p className="text-xs text-slate-400 uppercase tracking-widest font-semibold mt-1">Dossard #{selectedRunner.num_dossard}</p>
                       </div>
-                      
-                      {indices.find(ind => ind.id === selectedRunner.id) && (
-                        <div className="bg-primary/5 p-4 rounded-lg border border-primary/10 mt-6">
-                          <p className="text-xs text-primary/60 uppercase font-bold">Indice de Performance</p>
-                          <p className="text-4xl font-black text-primary mt-1">
-                            {indices.find(ind => ind.id === selectedRunner.id)?.indice}
-                          </p>
-                        </div>
-                      )}
+                      <div className="bg-[#3f51b5] h-16 w-16 rounded-full flex items-center justify-center shadow-lg">
+                         <span className="text-white font-bold text-2xl">{selectedRunner.num_dossard}</span>
+                      </div>
                     </div>
-                  ) : (
-                    <div className="text-center py-8">
-                      <Search className="h-10 w-10 mx-auto text-muted-foreground/30 mb-2" />
-                      <p className="text-muted-foreground italic">Entrez un numéro de dossard pour voir les détails</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="lg:col-span-2 space-y-6">
-              <Card className="shadow-xl border-none">
-                <CardHeader className="flex flex-row items-center justify-between border-b pb-4">
-                  <div>
-                    <CardTitle className="text-xl flex items-center gap-2">
-                       5 Derniers Résultats
-                       {selectedRunner && (
-                         <Badge className="bg-accent text-accent-foreground border-none">
-                           Focus: {selectedRunner.prenom} {selectedRunner.nom}
-                         </Badge>
-                       )}
-                    </CardTitle>
-                    <CardDescription>
-                      Affichage des dernières performances par date décroissante.
-                    </CardDescription>
+                    
+                    {indices.find(ind => ind.id === selectedRunner.id) && (
+                      <div className="bg-[#3f51b5]/5 p-6 rounded-lg border border-[#3f51b5]/10 max-w-xs">
+                        <p className="text-[10px] text-[#3f51b5]/60 uppercase font-bold tracking-widest">Indice de Performance</p>
+                        <p className="text-5xl font-bold text-[#3f51b5] mt-1">
+                          {indices.find(ind => ind.id === selectedRunner.id)?.indice}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader className="bg-muted/50">
+                ) : (
+                  <div className="text-center py-20">
+                    <Search className="h-12 w-12 mx-auto text-slate-200 mb-4" />
+                    <p className="text-slate-400 text-sm italic">Entrez un numéro de dossard pour voir les détails</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* 5 Derniers Résultats - Full Width Table */}
+            <Card className="shadow-sm border-none bg-white overflow-hidden">
+              <CardHeader className="py-6 px-6">
+                <div>
+                  <CardTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    5 Derniers Résultats
+                    {selectedRunner && (
+                      <Badge className="bg-[#3f51b5] text-white hover:bg-[#3f51b5]/90 border-none ml-2">
+                        {selectedRunner.prenom} {selectedRunner.nom}
+                      </Badge>
+                    )}
+                  </CardTitle>
+                  <CardDescription className="text-slate-400 text-xs mt-1">
+                    Affichage des dernières performances par date décroissante.
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader className="bg-slate-50 border-y">
+                      <TableRow>
+                        <TableHead className="w-24 px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Dossard</TableHead>
+                        <TableHead className="px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Coureur</TableHead>
+                        <TableHead className="px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Course</TableHead>
+                        <TableHead className="px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Date (AAAA/MM/JJ)</TableHead>
+                        <TableHead className="px-6 text-right text-[11px] font-bold text-slate-500 uppercase tracking-wider">Temps</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {displayResults.length > 0 ? (
+                        displayResults.map((res) => {
+                          const isHighlighted = selectedRunner && (selectedRunner.nom.toLowerCase() === res.nom.toLowerCase() && selectedRunner.prenom.toLowerCase() === res.prenom.toLowerCase());
+
+                          return (
+                            <TableRow 
+                              key={res.id} 
+                              className={`border-b border-slate-100 hover:bg-slate-50 transition-colors ${isHighlighted ? 'bg-[#3f51b5]/5' : ''}`}
+                            >
+                              <TableCell className="px-6 py-4">
+                                <Badge variant="outline" className="text-slate-600 font-medium">
+                                  {res.runner_num_dossard}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-sm text-slate-700">
+                                {res.prenom} {res.nom}
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-sm text-slate-500">{res.nom_de_course}</TableCell>
+                              <TableCell className="px-6 py-4 text-xs text-slate-400 font-mono">
+                                {res.date.replaceAll('-', '/')}
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-right font-mono font-bold text-[#3f51b5]">
+                                {res.temps}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      ) : (
                         <TableRow>
-                          <TableHead className="w-16">Dossard</TableHead>
-                          <TableHead>Coureur</TableHead>
-                          <TableHead>Course</TableHead>
-                          <TableHead>Date (AAAA/MM/JJ)</TableHead>
-                          <TableHead className="text-right">Temps</TableHead>
+                          <TableCell colSpan={5} className="text-center py-20 text-slate-400 text-sm">
+                            Aucun résultat ne correspond à la recherche.
+                          </TableCell>
                         </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {displayResults.length > 0 ? (
-                          displayResults.map((res) => {
-                            const isHighlighted = selectedRunner && (selectedRunner.nom.toLowerCase() === res.nom.toLowerCase() && selectedRunner.prenom.toLowerCase() === res.prenom.toLowerCase());
-
-                            return (
-                              <TableRow 
-                                key={res.id} 
-                                className={`transition-all duration-200 ${isHighlighted ? 'bg-accent/20 hover:bg-accent/30 font-bold border-l-4 border-l-accent' : ''}`}
-                              >
-                                <TableCell>
-                                  <Badge variant="outline" className={isHighlighted ? 'bg-accent border-accent-foreground font-black' : ''}>
-                                    {res.runner_num_dossard}
-                                  </Badge>
-                                </TableCell>
-                                <TableCell>
-                                  <span className={isHighlighted ? 'text-primary' : ''}>
-                                    {res.prenom} {res.nom}
-                                  </span>
-                                </TableCell>
-                                <TableCell className="text-muted-foreground font-medium">{res.nom_de_course}</TableCell>
-                                <TableCell className="text-muted-foreground text-xs font-mono">
-                                  {res.date.replaceAll('-', '/')}
-                                </TableCell>
-                                <TableCell className="text-right font-mono font-bold text-primary">{res.temps}</TableCell>
-                              </TableRow>
-                            );
-                          })
-                        ) : (
-                          <TableRow>
-                            <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                              Aucun résultat ne correspond à la recherche.
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         )}
       </main>
 
-      <footer className="bg-muted/50 py-4 px-6 border-t mt-auto text-center">
-         <p className="text-xs text-muted-foreground font-medium tracking-wide">RaceResult Finder &bull; Outil Speaker Officiel &bull; &copy; 2024</p>
+      <footer className="bg-transparent py-8 px-6 text-center">
+         <p className="text-[11px] text-slate-400 font-medium tracking-widest uppercase">
+           RaceResult Finder &bull; Outil Speaker Officiel &bull; &copy; 2024
+         </p>
       </footer>
     </div>
   );
