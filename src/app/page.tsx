@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -55,6 +56,30 @@ export default function RaceResultFinder() {
       });
   }, [indices, runners]);
 
+  // New Memo for displaying only the last 5 results (filtered by runner if selected)
+  const displayResults = useMemo(() => {
+    let list = results.map(res => {
+      const runner = runners.find(r => 
+        r.nom.toLowerCase() === res.nom.toLowerCase() && 
+        r.prenom.toLowerCase() === res.prenom.toLowerCase()
+      );
+      return { ...res, runner_num_dossard: runner?.num_dossard || "?" };
+    });
+
+    if (selectedRunner) {
+      list = list.filter(res => 
+        res.nom.toLowerCase() === selectedRunner.nom.toLowerCase() && 
+        res.prenom.toLowerCase() === selectedRunner.prenom.toLowerCase()
+      );
+    }
+
+    // Sort by date descending
+    list.sort((a, b) => b.date.localeCompare(a.date));
+
+    // Keep only the 5 most recent
+    return list.slice(0, 5);
+  }, [results, runners, selectedRunner]);
+
   const handleImport = () => {
     if (runnersInput) setRunners(parseRunnersCsv(runnersInput));
     if (resultsInput) setResults(parseResultsCsv(resultsInput));
@@ -98,7 +123,7 @@ export default function RaceResultFinder() {
               <DialogTrigger asChild>
                 <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
                   <Medal className="h-4 w-4" />
-                  Top 5
+                  Top 5 Indices
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
@@ -150,7 +175,7 @@ export default function RaceResultFinder() {
               <DialogTrigger asChild>
                 <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
                   <FileUp className="h-4 w-4" />
-                  Importer
+                  Importer les fichiers
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -209,14 +234,14 @@ export default function RaceResultFinder() {
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" className="bg-red-500/20 hover:bg-red-500/40 text-white border-none gap-2 flex-1 md:flex-none">
                   <Trash2 className="h-4 w-4" />
-                  Supprimer
+                  Supprimer les données
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Cette action supprimera définitivement toutes les données importées (coureurs, résultats et indices). Cette action est irréversible.
+                    Cette action supprimera définitivement toutes les données importées. Cette action est irréversible.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -312,14 +337,14 @@ export default function RaceResultFinder() {
                 <CardHeader className="flex flex-row items-center justify-between border-b pb-4">
                   <div>
                     <CardTitle className="text-xl flex items-center gap-2">
-                       Tableau des Résultats
+                       5 Derniers Résultats
                        {selectedRunner && (
                          <Badge className="bg-accent text-accent-foreground border-none">
                            Focus: {selectedRunner.prenom} {selectedRunner.nom}
                          </Badge>
                        )}
                     </CardTitle>
-                    <CardDescription>Consultez l'ensemble des courses enregistrées</CardDescription>
+                    <CardDescription>Affiche les 5 résultats les plus récents par date décroissante</CardDescription>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -335,10 +360,9 @@ export default function RaceResultFinder() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {results.length > 0 ? (
-                          results.map((res) => {
-                            const runner = runners.find(r => r.nom.toLowerCase() === res.nom.toLowerCase() && r.prenom.toLowerCase() === res.prenom.toLowerCase());
-                            const isHighlighted = selectedRunner && runner?.id === selectedRunner.id;
+                        {displayResults.length > 0 ? (
+                          displayResults.map((res) => {
+                            const isHighlighted = selectedRunner && (selectedRunner.nom.toLowerCase() === res.nom.toLowerCase() && selectedRunner.prenom.toLowerCase() === res.prenom.toLowerCase());
 
                             return (
                               <TableRow 
@@ -347,7 +371,7 @@ export default function RaceResultFinder() {
                               >
                                 <TableCell>
                                   <Badge variant="outline" className={isHighlighted ? 'bg-accent border-accent-foreground' : ''}>
-                                    {runner?.num_dossard || "?"}
+                                    {res.runner_num_dossard}
                                   </Badge>
                                 </TableCell>
                                 <TableCell>
