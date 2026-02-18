@@ -16,7 +16,10 @@ export interface RaceResult {
 
 export interface IndexData {
   id: string; // nom + prenom
+  nom: string;
+  prenom: string;
   indice: string;
+  sexe: 'm' | 'f';
 }
 
 export interface AppState {

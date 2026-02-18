@@ -31,12 +31,13 @@ export function parseResultsCsv(csv: string): RaceResult[] {
 export function parseIndicesCsv(csv: string): IndexData[] {
   const lines = csv.split('\n').filter(line => line.trim() !== '');
   return lines.map(line => {
-    const [nom, prenom, indice] = line.split(',').map(s => s.trim());
+    const [nom, prenom, indice, sexe] = line.split(',').map(s => s.trim());
     return {
       id: `${nom.toLowerCase()}_${prenom.toLowerCase()}`,
       nom,
       prenom,
-      indice
+      indice,
+      sexe: (sexe?.toLowerCase() === 'f' ? 'f' : 'm') as 'm' | 'f'
     };
   });
 }

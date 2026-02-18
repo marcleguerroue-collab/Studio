@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Trophy, User, ClipboardList, FileUp, AlertCircle, Medal, Trash2 } from 'lucide-react';
+import { Search, Trophy, User, ClipboardList, FileUp, AlertCircle, Medal, Trash2, Lock, LogOut, CheckCircle2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,15 +11,24 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Runner, RaceResult, IndexData } from '@/lib/types';
 import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-utils';
+import { useToast } from '@/hooks/use-toast';
+import { Toaster } from '@/components/ui/toaster';
 
 export default function RaceResultFinder() {
+  const { toast } = useToast();
   const [runners, setRunners] = useState<Runner[]>([]);
   const [results, setResults] = useState<RaceResult[]>([]);
   const [indices, setIndices] = useState<IndexData[]>([]);
   const [searchBib, setSearchBib] = useState("");
   const [isDataLoaded, setIsDataLoaded] = useState(false);
+
+  // Admin states
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
 
   // Temporary state for CSV import
   const [runnersInput, setRunnersInput] = useState("");
@@ -30,7 +39,7 @@ export default function RaceResultFinder() {
     // Load default data for demo
     const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
     const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
-    const defaultIndices = "Doe,John,85\nSmith,Alice,92\nBrown,Charlie,78\nGarcia,Maria,88\nWilson,David,82\nTaylor,Emma,95";
+    const defaultIndices = "Doe,John,85,m\nSmith,Alice,92,f\nBrown,Charlie,78,m\nGarcia,Maria,88,f\nWilson,David,82,m\nTaylor,Emma,95,f";
     
     setRunners(parseRunnersCsv(defaultRunners));
     setResults(parseResultsCsv(defaultResults));
@@ -38,13 +47,39 @@ export default function RaceResultFinder() {
     setIsDataLoaded(true);
   }, []);
 
+  const handleAdminLogin = () => {
+    if (passwordInput === "Sulniac56!") {
+      setIsAdmin(true);
+      setIsLoginDialogOpen(false);
+      setPasswordInput("");
+      toast({
+        title: "Accès Administrateur",
+        description: "Vous êtes maintenant connecté.",
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Erreur",
+        description: "Mot de passe incorrect.",
+      });
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAdmin(false);
+    toast({
+      description: "Vous avez été déconnecté.",
+    });
+  };
+
   const selectedRunner = useMemo(() => {
     if (!searchBib) return null;
     return runners.find(r => r.num_dossard === searchBib);
   }, [searchBib, runners]);
 
-  const topFiveIndices = useMemo(() => {
+  const getTopFive = (gender: 'm' | 'f') => {
     return [...indices]
+      .filter(item => item.sexe === gender)
       .sort((a, b) => parseFloat(b.indice) - parseFloat(a.indice))
       .slice(0, 5)
       .map(indexItem => {
@@ -54,9 +89,11 @@ export default function RaceResultFinder() {
           num_dossard: runner?.num_dossard || "N/A"
         };
       });
-  }, [indices, runners]);
+  };
 
-  // New Memo for displaying only the last 5 results (filtered by runner if selected)
+  const topFiveM = useMemo(() => getTopFive('m'), [indices, runners]);
+  const topFiveF = useMemo(() => getTopFive('f'), [indices, runners]);
+
   const displayResults = useMemo(() => {
     let list = results.map(res => {
       const runner = runners.find(r => 
@@ -73,18 +110,23 @@ export default function RaceResultFinder() {
       );
     }
 
-    // Sort by date descending
     list.sort((a, b) => b.date.localeCompare(a.date));
-
-    // Keep only the 5 most recent
     return list.slice(0, 5);
   }, [results, runners, selectedRunner]);
 
   const handleImport = () => {
-    if (runnersInput) setRunners(parseRunnersCsv(runnersInput));
-    if (resultsInput) setResults(parseResultsCsv(resultsInput));
-    if (indicesInput) setIndices(parseIndicesCsv(indicesInput));
-    setIsDataLoaded(true);
+    let imported = false;
+    if (runnersInput) { setRunners(parseRunnersCsv(runnersInput)); imported = true; }
+    if (resultsInput) { setResults(parseResultsCsv(resultsInput)); imported = true; }
+    if (indicesInput) { setIndices(parseIndicesCsv(indicesInput)); imported = true; }
+    
+    if (imported) {
+      setIsDataLoaded(true);
+      toast({
+        title: "Importation réussie",
+        description: "Les données ont été mises à jour avec succès.",
+      });
+    }
   };
 
   const handleDeleteAll = () => {
@@ -96,10 +138,49 @@ export default function RaceResultFinder() {
     setIndicesInput("");
     setIsDataLoaded(false);
     setSearchBib("");
+    toast({
+      variant: "destructive",
+      title: "Données supprimées",
+      description: "Toutes les données ont été effacées.",
+    });
   };
+
+  const TopFiveTable = ({ data }: { data: any[] }) => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-12">Rang</TableHead>
+          <TableHead>Coureur</TableHead>
+          <TableHead>Dossard</TableHead>
+          <TableHead className="text-right text-primary font-bold">Indice</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.length > 0 ? (
+          data.map((item, index) => (
+            <TableRow key={item.id} className={index === 0 ? 'bg-accent/10' : ''}>
+              <TableCell className="font-bold">
+                {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+              </TableCell>
+              <TableCell>{item.prenom} {item.nom}</TableCell>
+              <TableCell><Badge variant="outline">#{item.num_dossard}</Badge></TableCell>
+              <TableCell className="text-right font-black text-primary">{item.indice}</TableCell>
+            </TableRow>
+          ))
+        ) : (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+              Aucune donnée disponible.
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-background font-body">
+      <Toaster />
       {/* Header */}
       <header className="bg-primary text-primary-foreground py-4 px-6 shadow-md border-b">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
@@ -132,126 +213,107 @@ export default function RaceResultFinder() {
                     <Trophy className="h-5 w-5 text-accent" />
                     Top 5 Meilleurs Indices
                   </DialogTitle>
-                  <DialogDescription>
-                    Classement des coureurs par indice de performance décroissant.
-                  </DialogDescription>
                 </DialogHeader>
-                <div className="mt-4">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-12">Rang</TableHead>
-                        <TableHead>Coureur</TableHead>
-                        <TableHead>Dossard</TableHead>
-                        <TableHead className="text-right text-primary font-bold">Indice</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {topFiveIndices.length > 0 ? (
-                        topFiveIndices.map((item, index) => (
-                          <TableRow key={item.id} className={index === 0 ? 'bg-accent/10' : ''}>
-                            <TableCell className="font-bold">
-                              {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
-                            </TableCell>
-                            <TableCell>{item.prenom} {item.nom}</TableCell>
-                            <TableCell><Badge variant="outline">#{item.num_dossard}</Badge></TableCell>
-                            <TableCell className="text-right font-black text-primary">{item.indice}</TableCell>
-                          </TableRow>
-                        ))
-                      ) : (
-                        <TableRow>
-                          <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                            Aucune donnée disponible.
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
+                <Tabs defaultValue="men" className="mt-4">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="men">Masculin</TabsTrigger>
+                    <TabsTrigger value="women">Féminin</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="men">
+                    <TopFiveTable data={topFiveM} />
+                  </TabsContent>
+                  <TabsContent value="women">
+                    <TopFiveTable data={topFiveF} />
+                  </TabsContent>
+                </Tabs>
               </DialogContent>
             </Dialog>
 
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
-                  <FileUp className="h-4 w-4" />
-                  Importer les fichiers
+            {isAdmin ? (
+              <>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
+                      <FileUp className="h-4 w-4" />
+                      Importer
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle>Importation CSV</DialogTitle>
+                      <DialogDescription>
+                        Collez le contenu des fichiers (Format CSV).
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-6 py-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-semibold">1. Coureurs (Nom, Prenom, Dossard)</label>
+                        <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-xs" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-semibold">2. Résultats (Nom, Prenom, Temps, Course, Date)</label>
+                        <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-20 font-mono text-xs" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-semibold">3. Indices (Nom, Prenom, Indice, Sexe[m/f])</label>
+                        <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-20 font-mono text-xs" />
+                      </div>
+                      <Button onClick={handleImport} className="w-full h-12 text-lg font-bold gap-2">
+                        <FileUp className="h-5 w-5" />
+                        Mettre à jour la base
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" className="bg-red-500/20 hover:bg-red-500/40 text-white border-none gap-2 flex-1 md:flex-none">
+                      <Trash2 className="h-4 w-4" />
+                      Supprimer
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Suppression totale</AlertDialogTitle>
+                      <AlertDialogDescription>Voulez-vous vraiment effacer toutes les données ?</AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Annuler</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white">Confirmer</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <Button variant="ghost" size="icon" onClick={handleLogout} className="text-white hover:bg-white/10">
+                  <LogOut className="h-5 w-5" />
                 </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Importation des 3 fichiers CSV</DialogTitle>
-                  <DialogDescription>
-                    Veuillez copier et coller le contenu de vos fichiers (Résultats, Coureurs et Indices).
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-6 py-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline">1</Badge>
-                      <label className="text-sm font-semibold">Fichier Coureurs (Nom, Prenom, Dossard)</label>
-                    </div>
-                    <Textarea 
-                      placeholder="Exemple: Doe, John, 101" 
-                      value={runnersInput} 
-                      onChange={e => setRunnersInput(e.target.value)} 
-                      className="h-24 font-mono text-xs focus:ring-accent"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline">2</Badge>
-                      <label className="text-sm font-semibold">Fichier Résultats (Nom, Prenom, Temps, Course, Date)</label>
-                    </div>
-                    <Textarea 
-                      placeholder="Exemple: Doe, John, 00:45:12, City Run, 2023-10-12" 
-                      value={resultsInput} 
-                      onChange={e => setResultsInput(e.target.value)} 
-                      className="h-24 font-mono text-xs focus:ring-accent"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline">3</Badge>
-                      <label className="text-sm font-semibold">Fichier Indices (Nom, Prenom, Indice)</label>
-                    </div>
-                    <Textarea 
-                      placeholder="Exemple: Doe, John, 85" 
-                      value={indicesInput} 
-                      onChange={e => setIndicesInput(e.target.value)} 
-                      className="h-24 font-mono text-xs focus:ring-accent"
-                    />
-                  </div>
-                  <Button onClick={handleImport} className="w-full h-12 text-lg font-bold gap-2">
-                    <FileUp className="h-5 w-5" />
-                    Mettre à jour la base de données
+              </>
+            ) : (
+              <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2">
+                    <Lock className="h-4 w-4" />
+                    Admin
                   </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" className="bg-red-500/20 hover:bg-red-500/40 text-white border-none gap-2 flex-1 md:flex-none">
-                  <Trash2 className="h-4 w-4" />
-                  Supprimer les données
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Cette action supprimera définitivement toutes les données importées. Cette action est irréversible.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Annuler</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                    Confirmer la suppression
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                </DialogTrigger>
+                <DialogContent className="max-w-xs">
+                  <DialogHeader>
+                    <DialogTitle>Accès Administrateur</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 py-2">
+                    <Input 
+                      type="password" 
+                      placeholder="Mot de passe" 
+                      value={passwordInput} 
+                      onChange={(e) => setPasswordInput(e.target.value)} 
+                      onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
+                    />
+                    <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         </div>
       </header>
@@ -262,13 +324,11 @@ export default function RaceResultFinder() {
           <div className="h-full flex items-center justify-center py-20">
              <div className="text-center space-y-4">
                <FileUp className="h-16 w-16 mx-auto text-muted-foreground opacity-50" />
-               <p className="text-xl text-muted-foreground">Veuillez importer vos fichiers de données pour commencer.</p>
+               <p className="text-xl text-muted-foreground">Veuillez importer vos fichiers de données (accès Admin requis).</p>
              </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            {/* Left Column: Runner Summary & Index */}
             <div className="space-y-6">
               <Card className="border-t-4 border-t-primary shadow-lg overflow-hidden">
                 <CardHeader className="bg-muted/30 pb-4">
@@ -308,7 +368,6 @@ export default function RaceResultFinder() {
                 </CardContent>
               </Card>
 
-              {/* Statistics Overview */}
               <Card className="shadow-lg">
                 <CardHeader>
                   <div className="flex items-center gap-2">
@@ -331,7 +390,6 @@ export default function RaceResultFinder() {
               </Card>
             </div>
 
-            {/* Middle & Right Column: Results List */}
             <div className="lg:col-span-2 space-y-6">
               <Card className="shadow-xl border-none">
                 <CardHeader className="flex flex-row items-center justify-between border-b pb-4">
@@ -344,7 +402,6 @@ export default function RaceResultFinder() {
                          </Badge>
                        )}
                     </CardTitle>
-                    <CardDescription>Affiche les 5 résultats les plus récents par date décroissante</CardDescription>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -397,22 +454,11 @@ export default function RaceResultFinder() {
                   </div>
                 </CardContent>
               </Card>
-
-              {/* No match warning */}
-              {searchBib && !selectedRunner && runners.length > 0 && (
-                <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg flex items-center gap-3 animate-bounce">
-                  <AlertCircle className="h-5 w-5 text-destructive" />
-                  <p className="text-sm font-medium text-destructive">
-                    Le dossard #{searchBib} n'est pas dans la liste des coureurs enregistrés.
-                  </p>
-                </div>
-              )}
             </div>
           </div>
         )}
       </main>
 
-      {/* Footer info */}
       <footer className="bg-muted/50 py-3 px-6 border-t mt-auto text-center">
          <p className="text-xs text-muted-foreground">RaceResult Finder &bull; Outil Speaker Expert &bull; &copy; 2024</p>
       </footer>
