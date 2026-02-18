@@ -3,6 +3,11 @@
 
 Cette application est configurée pour être hébergée **gratuitement**. Elle utilise l'exportation statique de Next.js (`output: 'export'`), ce qui transforme l'app en un site web simple (HTML/CSS/JS) sans frais de serveur.
 
+## 📍 Où se trouve le Terminal ?
+Regardez tout en bas de votre écran. Vous verrez une zone grise avec plusieurs onglets.
+L'onglet s'appelle **"Terminal"**. 
+> Si vous ne le voyez pas, essayez d'appuyer sur les touches `Ctrl` + `` ` `` (la touche juste à côté du chiffre 1).
+
 ## Option 1 : Netlify (La méthode la plus simple)
 
 C'est l'option recommandée si vous voulez une mise en ligne immédiate par glisser-déposer.
