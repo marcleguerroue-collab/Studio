@@ -321,7 +321,7 @@ export default function RaceResultFinder() {
                                   </span>
                                 </TableCell>
                                 <TableCell className="text-muted-foreground font-medium">{res.nom_de_course}</TableCell>
-                                <TableCell className="text-muted-foreground text-xs">{res.date}</TableCell>
+                                <TableCell className="text-muted-foreground text-xs">{res.date.replaceAll('-', '/')}</TableCell>
                                 <TableCell className="text-right font-mono font-semibold">{res.temps}</TableCell>
                               </TableRow>
                             );
