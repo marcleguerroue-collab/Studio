@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Trophy, User, ClipboardList, Settings, FileUp, AlertCircle, Medal } from 'lucide-react';
+import { Search, Trophy, User, ClipboardList, FileUp, AlertCircle, Medal } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -137,46 +137,58 @@ export default function RaceResultFinder() {
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="secondary" className="bg-white/10 hover:bg-white/20 text-white border-none gap-2 flex-1 md:flex-none">
-                  <Settings className="h-4 w-4" />
-                  Données
+                  <FileUp className="h-4 w-4" />
+                  Importer les fichiers
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Importation de données CSV</DialogTitle>
+                  <DialogTitle>Importation des 3 fichiers CSV</DialogTitle>
                   <DialogDescription>
-                    Collez le contenu de vos fichiers CSV ici (Format: Nom, Prenom, Valeur)
+                    Veuillez copier et coller le contenu de vos fichiers (Résultats, Coureurs et Indices).
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-6 py-4">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Coureurs (Nom, Prenom, Dossard)</label>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">1</Badge>
+                      <label className="text-sm font-semibold">Fichier Coureurs (Nom, Prenom, Dossard)</label>
+                    </div>
                     <Textarea 
-                      placeholder="Doe, John, 101" 
+                      placeholder="Exemple: Doe, John, 101" 
                       value={runnersInput} 
                       onChange={e => setRunnersInput(e.target.value)} 
-                      className="h-24 font-mono text-xs"
+                      className="h-24 font-mono text-xs focus:ring-accent"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Résultats (Nom, Prenom, Temps, Course, Date)</label>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">2</Badge>
+                      <label className="text-sm font-semibold">Fichier Résultats (Nom, Prenom, Temps, Course, Date)</label>
+                    </div>
                     <Textarea 
-                      placeholder="Doe, John, 00:45:12, City Run, 2023-10-12" 
+                      placeholder="Exemple: Doe, John, 00:45:12, City Run, 2023-10-12" 
                       value={resultsInput} 
                       onChange={e => setResultsInput(e.target.value)} 
-                      className="h-24 font-mono text-xs"
+                      className="h-24 font-mono text-xs focus:ring-accent"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Indices (Nom, Prenom, Indice)</label>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline">3</Badge>
+                      <label className="text-sm font-semibold">Fichier Indices (Nom, Prenom, Indice)</label>
+                    </div>
                     <Textarea 
-                      placeholder="Doe, John, 85" 
+                      placeholder="Exemple: Doe, John, 85" 
                       value={indicesInput} 
                       onChange={e => setIndicesInput(e.target.value)} 
-                      className="h-24 font-mono text-xs"
+                      className="h-24 font-mono text-xs focus:ring-accent"
                     />
                   </div>
-                  <Button onClick={handleImport} className="w-full h-11">Mettre à jour la base de données</Button>
+                  <Button onClick={handleImport} className="w-full h-12 text-lg font-bold gap-2">
+                    <FileUp className="h-5 w-5" />
+                    Mettre à jour la base de données
+                  </Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -190,7 +202,7 @@ export default function RaceResultFinder() {
           <div className="h-full flex items-center justify-center">
              <div className="text-center space-y-4">
                <FileUp className="h-16 w-16 mx-auto text-muted-foreground opacity-50" />
-               <p className="text-xl text-muted-foreground">Veuillez charger vos fichiers de données pour commencer.</p>
+               <p className="text-xl text-muted-foreground">Veuillez importer vos fichiers de données pour commencer.</p>
              </div>
           </div>
         ) : (
