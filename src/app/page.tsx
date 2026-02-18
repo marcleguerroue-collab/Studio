@@ -330,6 +330,21 @@ export default function RaceResultFinder() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="space-y-6">
+              <Card className="shadow-lg border-l-4 border-l-primary">
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <ClipboardList className="h-5 w-5 text-primary" />
+                    <CardTitle className="text-lg">Stats Globales</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="p-4 bg-muted/30 rounded-md">
+                    <p className="text-xs text-muted-foreground uppercase font-bold">Total Coureurs</p>
+                    <p className="text-3xl font-bold text-primary">{runners.length}</p>
+                  </div>
+                </CardContent>
+              </Card>
+
               <Card className="border-t-4 border-t-primary shadow-lg overflow-hidden">
                 <CardHeader className="bg-muted/30 pb-4">
                   <div className="flex items-center gap-2">
@@ -365,27 +380,6 @@ export default function RaceResultFinder() {
                       <p className="text-muted-foreground italic">Saisissez un dossard pour afficher le profil</p>
                     </div>
                   )}
-                </CardContent>
-              </Card>
-
-              <Card className="shadow-lg">
-                <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <ClipboardList className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Stats Globales</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-3 bg-muted/30 rounded-md">
-                      <p className="text-xs text-muted-foreground uppercase font-bold">Coureurs</p>
-                      <p className="text-2xl font-bold">{runners.length}</p>
-                    </div>
-                    <div className="p-3 bg-muted/30 rounded-md">
-                      <p className="text-xs text-muted-foreground uppercase font-bold">Résultats</p>
-                      <p className="text-2xl font-bold">{results.length}</p>
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
             </div>
