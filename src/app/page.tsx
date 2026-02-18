@@ -36,7 +36,7 @@ export default function RaceResultFinder() {
   const [indicesInput, setIndicesInput] = useState("");
 
   useEffect(() => {
-    // Load default data for demo
+    // Demo data for initial load
     const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
     const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
     const defaultIndices = "Doe,John,85,m\nSmith,Alice,92,f\nBrown,Charlie,78,m\nGarcia,Maria,88,f\nWilson,David,82,m\nTaylor,Emma,95,f";
@@ -110,6 +110,7 @@ export default function RaceResultFinder() {
       );
     }
 
+    // Sort by date descending and take only the last 5
     list.sort((a, b) => b.date.localeCompare(a.date));
     return list.slice(0, 5);
   }, [results, runners, selectedRunner]);
@@ -124,7 +125,7 @@ export default function RaceResultFinder() {
       setIsDataLoaded(true);
       toast({
         title: "Importation réussie",
-        description: "Les données ont été mises à jour avec succès.",
+        description: "La base de données a été mise à jour avec succès.",
       });
     }
   };
@@ -141,7 +142,7 @@ export default function RaceResultFinder() {
     toast({
       variant: "destructive",
       title: "Données supprimées",
-      description: "Toutes les données ont été effacées.",
+      description: "Toutes les données ont été effacées définitivement.",
     });
   };
 
@@ -186,13 +187,13 @@ export default function RaceResultFinder() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
             <Trophy className="h-8 w-8 text-accent" />
-            <h1 className="text-2xl font-headline font-bold tracking-tight">RaceResult Finder</h1>
+            <h1 className="text-2xl font-bold tracking-tight">RaceResult Finder</h1>
           </div>
           
           <div className="relative w-full md:w-60 flex items-center">
             <Search className="absolute left-3 h-5 w-5 text-primary/60" />
             <Input 
-              placeholder="Dossard..." 
+              placeholder="Rechercher Dossard..." 
               className="pl-10 h-10 bg-white text-foreground border-none shadow-inner"
               value={searchBib}
               onChange={(e) => setSearchBib(e.target.value)}
@@ -240,27 +241,27 @@ export default function RaceResultFinder() {
                   </DialogTrigger>
                   <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                      <DialogTitle>Importation CSV</DialogTitle>
+                      <DialogTitle>Mise à jour des fichiers</DialogTitle>
                       <DialogDescription>
-                        Collez le contenu des fichiers (Format CSV).
+                        Collez le contenu de vos fichiers CSV ci-dessous.
                       </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-6 py-4">
                       <div className="space-y-2">
                         <label className="text-sm font-semibold">1. Coureurs (Nom, Prenom, Dossard)</label>
-                        <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-xs" />
+                        <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-24 font-mono text-xs" />
                       </div>
                       <div className="space-y-2">
                         <label className="text-sm font-semibold">2. Résultats (Nom, Prenom, Temps, Course, Date)</label>
-                        <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-20 font-mono text-xs" />
+                        <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-24 font-mono text-xs" />
                       </div>
                       <div className="space-y-2">
                         <label className="text-sm font-semibold">3. Indices (Nom, Prenom, Indice, Sexe[m/f])</label>
-                        <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-20 font-mono text-xs" />
+                        <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-24 font-mono text-xs" />
                       </div>
                       <Button onClick={handleImport} className="w-full h-12 text-lg font-bold gap-2">
-                        <FileUp className="h-5 w-5" />
-                        Mettre à jour la base
+                        <CheckCircle2 className="h-5 w-5" />
+                        Confirmer l'importation
                       </Button>
                     </div>
                   </DialogContent>
@@ -276,11 +277,11 @@ export default function RaceResultFinder() {
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Suppression totale</AlertDialogTitle>
-                      <AlertDialogDescription>Voulez-vous vraiment effacer toutes les données ?</AlertDialogDescription>
+                      <AlertDialogDescription>Voulez-vous vraiment effacer toutes les données ? Cette action est irréversible.</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Annuler</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white">Confirmer</AlertDialogAction>
+                      <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white hover:bg-destructive/90">Confirmer</AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
@@ -299,7 +300,7 @@ export default function RaceResultFinder() {
                 </DialogTrigger>
                 <DialogContent className="max-w-xs">
                   <DialogHeader>
-                    <DialogTitle>Accès Administrateur</DialogTitle>
+                    <DialogTitle>Connexion Administrateur</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4 py-2">
                     <Input 
@@ -319,32 +320,34 @@ export default function RaceResultFinder() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-4 md:p-6 lg:p-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <main className="flex-1 max-w-7xl mx-auto w-full p-4 md:p-6 lg:p-8">
         {!isDataLoaded || (runners.length === 0 && results.length === 0 && indices.length === 0) ? (
           <div className="h-full flex items-center justify-center py-20">
              <div className="text-center space-y-4">
-               <FileUp className="h-16 w-16 mx-auto text-muted-foreground opacity-50" />
-               <p className="text-xl text-muted-foreground">Veuillez importer vos fichiers de données (accès Admin requis).</p>
+               <FileUp className="h-16 w-16 mx-auto text-muted-foreground opacity-30" />
+               <p className="text-xl text-muted-foreground">La base de données est vide. Connectez-vous en Admin pour importer des fichiers.</p>
              </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="space-y-6">
+              {/* Global Stats moved up */}
               <Card className="shadow-lg border-l-4 border-l-primary">
-                <CardHeader>
+                <CardHeader className="pb-2">
                   <div className="flex items-center gap-2">
                     <ClipboardList className="h-5 w-5 text-primary" />
-                    <CardTitle className="text-lg">Stats Globales</CardTitle>
+                    <CardTitle className="text-lg">Statistiques Globales</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="p-4 bg-muted/30 rounded-md">
-                    <p className="text-xs text-muted-foreground uppercase font-bold">Total Coureurs</p>
-                    <p className="text-3xl font-bold text-primary">{runners.length}</p>
+                  <div className="p-4 bg-primary/5 rounded-md border border-primary/10">
+                    <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Total Coureurs</p>
+                    <p className="text-4xl font-black text-primary">{runners.length}</p>
                   </div>
                 </CardContent>
               </Card>
 
+              {/* Runner Profile below Stats */}
               <Card className="border-t-4 border-t-primary shadow-lg overflow-hidden">
                 <CardHeader className="bg-muted/30 pb-4">
                   <div className="flex items-center gap-2">
@@ -354,7 +357,7 @@ export default function RaceResultFinder() {
                 </CardHeader>
                 <CardContent className="pt-6">
                   {selectedRunner ? (
-                    <div className="space-y-4 animate-in zoom-in-95 duration-300">
+                    <div className="space-y-4">
                       <div className="flex justify-between items-start">
                         <div>
                           <p className="text-2xl font-bold text-primary">{selectedRunner.prenom} {selectedRunner.nom}</p>
@@ -377,7 +380,7 @@ export default function RaceResultFinder() {
                   ) : (
                     <div className="text-center py-8">
                       <Search className="h-10 w-10 mx-auto text-muted-foreground/30 mb-2" />
-                      <p className="text-muted-foreground italic">Saisissez un dossard pour afficher le profil</p>
+                      <p className="text-muted-foreground italic">Entrez un numéro de dossard pour voir les détails</p>
                     </div>
                   )}
                 </CardContent>
@@ -396,6 +399,9 @@ export default function RaceResultFinder() {
                          </Badge>
                        )}
                     </CardTitle>
+                    <CardDescription>
+                      Affichage des dernières performances par date décroissante.
+                    </CardDescription>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -404,9 +410,9 @@ export default function RaceResultFinder() {
                       <TableHeader className="bg-muted/50">
                         <TableRow>
                           <TableHead className="w-16">Dossard</TableHead>
-                          <TableHead>Nom complet</TableHead>
+                          <TableHead>Coureur</TableHead>
                           <TableHead>Course</TableHead>
-                          <TableHead>Date</TableHead>
+                          <TableHead>Date (AAAA/MM/JJ)</TableHead>
                           <TableHead className="text-right">Temps</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -418,10 +424,10 @@ export default function RaceResultFinder() {
                             return (
                               <TableRow 
                                 key={res.id} 
-                                className={`transition-all duration-300 ${isHighlighted ? 'bg-accent/30 hover:bg-accent/40 font-bold border-l-4 border-l-accent' : ''}`}
+                                className={`transition-all duration-200 ${isHighlighted ? 'bg-accent/20 hover:bg-accent/30 font-bold border-l-4 border-l-accent' : ''}`}
                               >
                                 <TableCell>
-                                  <Badge variant="outline" className={isHighlighted ? 'bg-accent border-accent-foreground' : ''}>
+                                  <Badge variant="outline" className={isHighlighted ? 'bg-accent border-accent-foreground font-black' : ''}>
                                     {res.runner_num_dossard}
                                   </Badge>
                                 </TableCell>
@@ -431,15 +437,17 @@ export default function RaceResultFinder() {
                                   </span>
                                 </TableCell>
                                 <TableCell className="text-muted-foreground font-medium">{res.nom_de_course}</TableCell>
-                                <TableCell className="text-muted-foreground text-xs">{res.date.replaceAll('-', '/')}</TableCell>
-                                <TableCell className="text-right font-mono font-semibold">{res.temps}</TableCell>
+                                <TableCell className="text-muted-foreground text-xs font-mono">
+                                  {res.date.replaceAll('-', '/')}
+                                </TableCell>
+                                <TableCell className="text-right font-mono font-bold text-primary">{res.temps}</TableCell>
                               </TableRow>
                             );
                           })
                         ) : (
                           <TableRow>
                             <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                              Aucun résultat trouvé.
+                              Aucun résultat ne correspond à la recherche.
                             </TableCell>
                           </TableRow>
                         )}
@@ -453,8 +461,8 @@ export default function RaceResultFinder() {
         )}
       </main>
 
-      <footer className="bg-muted/50 py-3 px-6 border-t mt-auto text-center">
-         <p className="text-xs text-muted-foreground">RaceResult Finder &bull; Outil Speaker Expert &bull; &copy; 2024</p>
+      <footer className="bg-muted/50 py-4 px-6 border-t mt-auto text-center">
+         <p className="text-xs text-muted-foreground font-medium tracking-wide">RaceResult Finder &bull; Outil Speaker Officiel &bull; &copy; 2024</p>
       </footer>
     </div>
   );
