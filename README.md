@@ -1,56 +1,57 @@
 
-# RaceResult Finder - Guide de Publication Gratuite
+# RaceResult Finder - Guide de Publication
 
-Cette application est configurée pour être hébergée **gratuitement**. Elle utilise l'exportation statique de Next.js (`output: 'export'`), ce qui transforme l'app en un site web simple (HTML/CSS/JS) sans frais de serveur.
+Cette application est prête à être publiée. Voici comment procéder pour GitHub et l'hébergement.
+
+## 🚀 Étape 1 : Exporter sur GitHub
+
+1. **Créer un compte** : Allez sur [GitHub.com](https://github.com/) et créez un compte si vous n'en avez pas.
+2. **Créer un dépôt (Repository)** :
+   - Cliquez sur le bouton **"New"** (Nouveau).
+   - Donnez-lui un nom (ex: `race-result-finder`).
+   - Laissez-le en **Public** ou **Private**.
+   - Ne cochez aucune case d'initialisation (README, etc.).
+   - Cliquez sur **"Create repository"**.
+3. **Envoyer le code** : Ouvrez votre terminal et tapez ces commandes :
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/VOTRE_PSEUDO/VOTRE_NOM_DE_DEPOT.git
+   git push -u origin main
+   ```
+
+---
 
 ## 📍 Où se trouve le Terminal ?
 Regardez tout en bas de votre écran. Vous verrez une zone grise avec plusieurs onglets.
 L'onglet s'appelle **"Terminal"**. 
-> Si vous ne le voyez pas, essayez d'appuyer sur les touches `Ctrl` + `` ` `` (la touche juste à côté du chiffre 1).
+> Si vous ne le voyez pas, appuyez sur `Ctrl` + `` ` ``.
 
-## Option 1 : Netlify (La méthode la plus simple)
+---
 
-C'est l'option recommandée si vous voulez une mise en ligne immédiate par glisser-déposer.
+## 🏗️ Étape 2 : Publier Gratuitement
 
-### Étapes à suivre :
-1. **Ouvrir le Terminal** : Cliquez sur l'onglet **"Terminal"** tout en bas de cet écran.
-2. **Générer le site** : Dans ce terminal, tapez la commande suivante et appuyez sur Entrée :
+### Option A : Netlify (La plus simple)
+1. Dans le terminal, tapez : `npm run build`.
+2. Un dossier nommé **`out`** va apparaître à gauche.
+3. Allez sur [Netlify](https://www.netlify.com/).
+4. Connectez-vous et allez dans **"Sites"**.
+5. Faites glisser votre dossier **`out`** directement sur la page.
+
+### Option B : Firebase Hosting (Plan Spark Gratuit)
+1. Installez les outils : `npm install -g firebase-tools`.
+2. Tapez : `firebase login`.
+3. Tapez : `firebase init hosting`.
+   - Dossier public : **`out`**.
+   - SPA : **Yes**.
+4. Déployez : 
    ```bash
    npm run build
+   firebase deploy
    ```
-3. **Localiser le dossier** : Une fois la commande terminée, un dossier nommé **`out`** est créé dans la liste des fichiers à gauche.
-4. **Aller sur Netlify** : Connectez-vous sur [Netlify.com](https://www.netlify.com/).
-5. **Publier** :
-   - Allez dans l'onglet **"Sites"**.
-   - Faites glisser votre dossier **`out`** directement dans la zone grise de dépôt en bas de page.
-6. **C'est en ligne !** Netlify vous donnera immédiatement une URL publique.
 
 ---
 
-## Option 2 : Firebase Hosting (Plan Spark - 100% Gratuit)
-
-### 1. Installer les outils Firebase
-Si vous travaillez sur votre propre ordinateur :
-```bash
-npm install -g firebase-tools
-```
-
-### 2. Initialiser et Publier
-```bash
-firebase login
-firebase init hosting
-```
-- **Projet** : Sélectionnez votre projet Firebase.
-- **Répertoire public** : Tapez `out` (**TRÈS IMPORTANT**).
-- **Single-page app** : Répondez `Yes`.
-- **GitHub Action** : Répondez `No`.
-
-Puis lancez :
-```bash
-npm run build
-firebase deploy
-```
-
----
-
-*Note : Le mot de passe administrateur configuré dans l'application est `Sulniac56!`*
+*Note : Le mot de passe administrateur est `Sulniac56!`*
