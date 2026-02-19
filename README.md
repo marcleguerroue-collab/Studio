@@ -4,7 +4,7 @@
 Cette application est prête à être utilisée et partagée. Voici comment la récupérer sur votre PC et la publier.
 
 ## 💻 Étape 1 : Exporter sur votre PC
-1. Cliquez sur le bouton **"Download"** (icône flèche vers le bas) en haut à droite de l'interface Firebase Studio.
+1. Cliquez sur le bouton **"Download"** (icône flèche vers le bas) situé dans la **barre supérieure tout en haut à droite** de l'interface Firebase Studio.
 2. Enregistrez le fichier ZIP sur votre ordinateur.
 3. Extrayez le contenu du ZIP dans un dossier.
 4. Pour le lancer localement :
@@ -34,10 +34,10 @@ Si vous souhaitez sauvegarder votre code en ligne :
 
 ### Option A : Netlify (La plus simple)
 1. Dans le terminal, tapez : `npm run build`.
-2. Un dossier nommé **`out`** va apparaître.
+2. Un dossier nommé **`out`** va apparaître dans votre projet.
 3. Allez sur [Netlify](https://www.netlify.com/).
 4. Connectez-vous et allez dans **"Sites"**.
-5. Faites glisser votre dossier **`out`** directement sur la zone de dépôt de la page.
+5. Faites glisser votre dossier **`out`** directement sur la zone de dépôt de la page Netlify.
 
 ### Option B : Firebase Hosting (Plan Spark Gratuit)
 1. Installez les outils : `npm install -g firebase-tools`.
