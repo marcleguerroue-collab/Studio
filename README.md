@@ -1,30 +1,32 @@
 
-# RaceResult Finder - Guide de Publication et Installation
+# RaceResult Finder - Guide d'Export et Publication
 
-Ce projet est une application web complète pour speaker de course, permettant de gérer les coureurs, les résultats et les indices de performance.
+Ce projet est une application web pour speaker de course, optimisée pour Next.js et prête pour un déploiement gratuit.
 
-## 💻 Étape 1 : Télécharger sur votre PC
+## 💾 Étape 1 : Télécharger sur votre PC
 1. Cliquez sur l'icône **"Download"** (flèche vers le bas) en haut à droite de Firebase Studio.
-   - *Astuce : Si vous voyez des caractères bizarres, faites un clic droit sur le bouton et choisissez "Enregistrer le lien sous..." pour obtenir un fichier .zip.*
-2. Enregistrez le fichier ZIP sur votre ordinateur.
-3. Faites un clic droit sur le fichier ZIP et choisissez **"Extraire tout"**.
+   - *Note : Si le fichier s'ouvre avec du texte bizarre, faites un clic droit sur le bouton et choisissez "Enregistrer le lien sous...".*
+2. Enregistrez le fichier ZIP et extrayez-le dans un dossier sur votre bureau.
 
-## 🛠️ Étape 2 : Lancer l'application localement
-Pour voir le site sur votre propre ordinateur :
-1. Ouvrez un terminal dans le dossier extrait.
-2. Tapez `npm install` (attendez la fin de l'installation).
-3. Tapez `npm run dev`.
-4. Ouvrez votre navigateur sur `http://localhost:3000`.
-
----
+## 🐙 Étape 2 : Exporter vers GitHub
+Une fois le dossier extrait sur votre PC :
+1. Créez un nouveau dépôt vide sur [GitHub](https://github.com/new).
+2. Ouvrez un terminal dans votre dossier de projet sur votre PC et tapez :
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/VOTRE_NOM/VOTRE_DEPOT.git
+   git push -u origin main
+   ```
 
 ## 🚀 Étape 3 : Publier Gratuitement
 
-### Option A : Netlify (La plus simple - Sans code)
+### Option A : Netlify (Le plus simple - Sans code)
 1. Dans votre terminal local, tapez : `npm run build`.
-2. Un dossier nommé **`out`** va apparaître dans votre projet.
-3. Allez sur [Netlify Drop](https://app.netlify.com/drop).
-4. Faite glisser votre dossier **`out`** directement sur la page. Votre site est en ligne en 10 secondes !
+2. Un dossier nommé **`out`** va apparaître.
+3. Allez sur [Netlify Drop](https://app.netlify.com/drop) et glissez-y le dossier **`out`**.
 
 ### Option B : Firebase Hosting (Plan Spark Gratuit)
 1. Installez les outils : `npm install -g firebase-tools`.
@@ -38,5 +40,4 @@ Pour voir le site sur votre propre ordinateur :
    ```
 
 ---
-
-**Note importante :** Le mot de passe administrateur par défaut est `Sulniac56!`. Vous pouvez le modifier dans le fichier `src/app/page.tsx`.
+**Note :** Le mot de passe admin par défaut est `Sulniac56!`.
