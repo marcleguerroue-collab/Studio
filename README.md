@@ -8,16 +8,16 @@ Ce projet est une application web pour speaker de course, optimisée pour Next.j
    - *Note : Si le fichier s'ouvre avec du texte bizarre, faites un clic droit sur le bouton et choisissez "Enregistrer le lien sous...".*
 2. Enregistrez le fichier ZIP et extrayez-le dans un dossier sur votre bureau.
 
-## 🐙 Étape 2 : Exporter vers GitHub
+## 🐙 Étape 2 : Envoyer sur GitHub
 Une fois le dossier extrait sur votre PC :
 1. Créez un nouveau dépôt vide sur [GitHub](https://github.com/new).
-2. Ouvrez un terminal dans votre dossier de projet sur votre PC et tapez :
+2. Ouvrez un terminal dans votre dossier de projet sur votre PC et tapez ces commandes :
    ```bash
    git init
    git add .
    git commit -m "Initial commit"
    git branch -M main
-   git remote add origin https://github.com/VOTRE_NOM/VOTRE_DEPOT.git
+   git remote add origin https://github.com/VOTRE_NOM_UTILISATEUR/VOTRE_NOM_DEPOT.git
    git push -u origin main
    ```
 
