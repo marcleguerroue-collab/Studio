@@ -1,51 +1,37 @@
 
 # RaceResult Finder - Guide de Publication et Installation
 
-Cette application est prête à être utilisée et partagée. Voici comment la récupérer sur votre PC et la publier.
+Ce projet est une application web complète pour speaker de course, permettant de gérer les coureurs, les résultats et les indices de performance.
 
-## 💻 Étape 1 : Exporter sur votre PC
-1. Cliquez sur le bouton **"Download"** (icône flèche vers le bas) situé dans la **barre supérieure tout en haut à droite** de l'interface Firebase Studio.
+## 💻 Étape 1 : Télécharger sur votre PC
+1. Cliquez sur l'icône **"Download"** (flèche vers le bas) en haut à droite de Firebase Studio.
+   - *Astuce : Si vous voyez des caractères bizarres, faites un clic droit sur le bouton et choisissez "Enregistrer le lien sous..." pour obtenir un fichier .zip.*
 2. Enregistrez le fichier ZIP sur votre ordinateur.
-3. Extrayez le contenu du ZIP dans un dossier.
-4. Pour le lancer localement :
-   - Ouvrez un terminal dans ce dossier.
-   - Tapez `npm install` (une seule fois).
-   - Tapez `npm run dev` pour voir le site sur `http://localhost:3000`.
+3. Faites un clic droit sur le fichier ZIP et choisissez **"Extraire tout"**.
+
+## 🛠️ Étape 2 : Lancer l'application localement
+Pour voir le site sur votre propre ordinateur :
+1. Ouvrez un terminal dans le dossier extrait.
+2. Tapez `npm install` (attendez la fin de l'installation).
+3. Tapez `npm run dev`.
+4. Ouvrez votre navigateur sur `http://localhost:3000`.
 
 ---
 
-## 🚀 Étape 2 : Envoyer sur GitHub
-Si vous souhaitez sauvegarder votre code en ligne :
-1. Créez un compte sur [GitHub.com](https://github.com/).
-2. Créez un nouveau dépôt (Repository) nommé `race-result-finder`.
-3. Dans votre terminal local, tapez :
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/VOTRE_PSEUDO/race-result-finder.git
-   git push -u origin main
-   ```
+## 🚀 Étape 3 : Publier Gratuitement
 
----
-
-## 🏗️ Étape 3 : Publier Gratuitement
-
-### Option A : Netlify (La plus simple)
-1. Dans le terminal, tapez : `npm run build`.
+### Option A : Netlify (La plus simple - Sans code)
+1. Dans votre terminal local, tapez : `npm run build`.
 2. Un dossier nommé **`out`** va apparaître dans votre projet.
-3. Allez sur [Netlify](https://www.netlify.com/).
-4. Connectez-vous et allez dans **"Sites"**.
-5. Faites glisser votre dossier **`out`** directement sur la zone de dépôt de la page Netlify.
+3. Allez sur [Netlify Drop](https://app.netlify.com/drop).
+4. Faite glisser votre dossier **`out`** directement sur la page. Votre site est en ligne en 10 secondes !
 
 ### Option B : Firebase Hosting (Plan Spark Gratuit)
 1. Installez les outils : `npm install -g firebase-tools`.
-2. Tapez : `firebase login`.
-3. Tapez : `firebase init hosting`.
-   - Dossier public : **`out`**.
-   - SPA : **Yes**.
-4. Déployez : 
+2. Tapez : `firebase login` puis `firebase init hosting`.
+   - Répertoire public : **`out`**.
+   - Configurer comme SPA : **Yes**.
+3. Déployez : 
    ```bash
    npm run build
    firebase deploy
@@ -53,4 +39,4 @@ Si vous souhaitez sauvegarder votre code en ligne :
 
 ---
 
-**Note importante :** Le mot de passe administrateur configuré dans l'application est `Sulniac56!`.
+**Note importante :** Le mot de passe administrateur par défaut est `Sulniac56!`. Vous pouvez le modifier dans le fichier `src/app/page.tsx`.
