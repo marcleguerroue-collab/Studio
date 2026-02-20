@@ -1,31 +1,33 @@
-# RaceResult Finder - Guide d'Export vers GitHub
+# RaceResult Finder - Guide de Publication
 
-Ce projet est une application web pour speaker de course. Si vous ne voyez pas le bouton de téléchargement (icône flèche) en haut à droite, voici les solutions alternatives.
+Ce projet est prêt à être mis en ligne. Voici comment l'exporter, le tester et le publier.
 
-## 🚀 Option 1 : Connexion Directe (La plus simple)
-1. Cliquez sur le bouton bleu **"Publish"** en haut à droite.
-2. Regardez si une option **"Connect to GitHub"** ou **"Deploy with App Hosting"** est proposée. 
-3. Suivez les instructions pour lier votre compte GitHub. Cela créera le dépôt automatiquement pour vous.
+## 📥 Étape 1 : Récupérer le code
+Si vous ne voyez pas l'icône de téléchargement (la feuille avec une flèche) en haut à droite :
+1. Cliquez sur le gros bouton bleu **"Publish"**.
+2. Souvent, une option **"Connect to GitHub"** apparaît. C'est le moyen le plus rapide.
+3. Sinon, cliquez sur la **roue crantée (Paramètres)** en bas à gauche de la zone "GEMINI" pour chercher l'export.
 
-## 💾 Option 2 : Téléchargement Manuel
-Si le bouton avec la flèche est absent :
-1. Cliquez sur l'icône **Paramètres** (la petite roue crantée ⚙️ située à gauche, juste en dessous du texte "GEMINI").
-2. Cherchez une option nommée **"Export Project"** ou **"Download Source"**.
-3. Une fois le ZIP sur votre PC, extrayez-le.
-
-## 🐙 Option 3 : Envoyer sur GitHub depuis votre PC
+## 🐙 Étape 2 : Envoyer sur GitHub (depuis votre PC)
 Une fois le dossier extrait sur votre ordinateur :
-1. Créez un nouveau dépôt vide sur votre compte [GitHub](https://github.com/new).
-2. Ouvrez un terminal dans le dossier de votre projet sur votre PC.
-3. Copiez et collez ces commandes une par une :
+1. Créez un dépôt sur [GitHub](https://github.com/new).
+2. Dans le dossier de votre projet (via le terminal de votre PC), tapez :
    ```bash
    git init
    git add .
-   git commit -m "Export depuis Firebase Studio"
+   git commit -m "Initial commit"
    git branch -M main
-   git remote add origin https://github.com/VOTRE_NOM_UTILISATEUR/VOTRE_NOM_DEPOT.git
+   git remote add origin https://github.com/VOTRE_NOM/VOTRE_PROJET.git
    git push -u origin main
    ```
 
+## 🚀 Étape 3 : Publier et Tester (Le "Test" en ligne)
+Pour voir votre site fonctionner sur internet gratuitement :
+1. Allez sur [Vercel](https://vercel.com) ou [Netlify](https://netlify.com).
+2. Connectez votre compte GitHub.
+3. Sélectionnez votre projet **RaceResult Finder**.
+4. Cliquez sur **"Deploy"**.
+5. **C'est tout !** Ils vous donneront une adresse (ex: `mon-projet.vercel.app`) pour tester votre site.
+
 ---
-**Note de sécurité :** Le mot de passe de l'interface admin est `Sulniac56!`.
+**Note :** Le mot de passe de l'interface admin est `Sulniac56!`.

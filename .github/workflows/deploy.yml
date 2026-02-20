@@ -25,5 +25,4 @@ jobs:
       - name: Build project
         run: npm run build
 
-      # Note : Pour le déploiement automatique sur Firebase, 
-      # vous devrez configurer les secrets FIREBASE_SERVICE_ACCOUNT dans GitHub.
+      # Le dossier généré est 'out' car le projet est configuré en 'export static'
