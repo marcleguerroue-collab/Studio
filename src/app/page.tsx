@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Trophy, User, ClipboardList, FileUp, Medal, Trash2, Lock, LogOut, CheckCircle2 } from 'lucide-react';
+import { Search, Trophy, User, ClipboardList, FileUp, Medal, Trash2, Lock, LogOut, CheckCircle2, Menu } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Runner, RaceResult, IndexData } from '@/lib/types';
 import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-utils';
 import { useToast } from '@/hooks/use-toast';
@@ -29,6 +30,7 @@ export default function RaceResultFinder() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Temporary state for CSV import
   const [runnersInput, setRunnersInput] = useState("");
@@ -47,7 +49,7 @@ export default function RaceResultFinder() {
       if (savedIndices) setIndices(JSON.parse(savedIndices));
       setIsDataLoaded(true);
     } else {
-      // Demo data for initial load if nothing is saved
+      // Demo data
       const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
       const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
       const defaultIndices = "Doe,John,85,m\nSmith,Alice,92,f\nBrown,Charlie,78,m\nGarcia,Maria,88,f\nWilson,David,82,m\nTaylor,Emma,95,f";
@@ -59,7 +61,7 @@ export default function RaceResultFinder() {
     }
   }, []);
 
-  // Save data to localStorage whenever it changes
+  // Save data to localStorage
   useEffect(() => {
     if (isDataLoaded) {
       localStorage.setItem('race_runners', JSON.stringify(runners));
@@ -131,7 +133,6 @@ export default function RaceResultFinder() {
       );
     }
 
-    // Sort by date descending
     list.sort((a, b) => b.date.localeCompare(a.date));
     return list.slice(0, 5);
   }, [results, runners, selectedRunner]);
@@ -146,7 +147,7 @@ export default function RaceResultFinder() {
       setIsDataLoaded(true);
       toast({
         title: "Importation réussie",
-        description: "La base de données a été mise à jour avec succès.",
+        description: "La base de données a été mise à jour.",
       });
     }
   };
@@ -160,45 +161,161 @@ export default function RaceResultFinder() {
     setIndicesInput("");
     setIsDataLoaded(false);
     setSearchBib("");
-    
-    // Clear localStorage
     localStorage.removeItem('race_runners');
     localStorage.removeItem('race_results');
     localStorage.removeItem('race_indices');
-
     toast({
       variant: "destructive",
       title: "Données supprimées",
-      description: "Toutes les données ont été effacées définitivement.",
+      description: "Toutes les données ont été effacées.",
     });
   };
 
+  const ActionButtons = ({ vertical = false }: { vertical?: boolean }) => (
+    <div className={`flex ${vertical ? 'flex-col space-y-2' : 'flex-row space-x-2'}`}>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+            <Medal className="h-4 w-4" />
+            Top 5 Indices
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-[95vw] sm:max-w-md rounded-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Trophy className="h-5 w-5 text-accent" />
+              Top 5 Meilleurs Indices
+            </DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="men" className="mt-4">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="men">Masculin</TabsTrigger>
+              <TabsTrigger value="women">Féminin</TabsTrigger>
+            </TabsList>
+            <TabsContent value="men">
+              <TopFiveTable data={topFiveM} />
+            </TabsContent>
+            <TabsContent value="women">
+              <TopFiveTable data={topFiveF} />
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
+
+      {isAdmin ? (
+        <>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+                <FileUp className="h-4 w-4" />
+                Importer
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
+              <DialogHeader>
+                <DialogTitle>Mise à jour des fichiers</DialogTitle>
+                <DialogDescription>Collez le contenu CSV ci-dessous.</DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-2">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">1. Coureurs</label>
+                  <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">2. Résultats</label>
+                  <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">3. Indices</label>
+                  <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+                </div>
+                <Button onClick={handleImport} className="w-full gap-2 font-bold">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Confirmer l'importation
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start text-destructive hover:text-destructive`}>
+                <Trash2 className="h-4 w-4" />
+                Supprimer Tout
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="max-w-[90vw] rounded-lg">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Suppression totale</AlertDialogTitle>
+                <AlertDialogDescription>Action irréversible. Voulez-vous continuer ?</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white hover:bg-destructive/90">Confirmer</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <Button variant={vertical ? "outline" : "ghost"} onClick={handleLogout} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+            <LogOut className="h-4 w-4" />
+            Déconnexion
+          </Button>
+        </>
+      ) : (
+        <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+              <Lock className="h-4 w-4" />
+              Admin
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
+            <DialogHeader>
+              <DialogTitle>Connexion Admin</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <Input 
+                type="password" 
+                placeholder="Mot de passe" 
+                value={passwordInput} 
+                onChange={(e) => setPasswordInput(e.target.value)} 
+                onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
+              />
+              <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+
   const TopFiveTable = ({ data }: { data: any[] }) => (
-    <Table>
+    <Table className="text-xs sm:text-sm">
       <TableHeader>
         <TableRow>
-          <TableHead className="w-12">Rang</TableHead>
+          <TableHead className="w-10">#</TableHead>
           <TableHead>Coureur</TableHead>
-          <TableHead>Dossard</TableHead>
-          <TableHead className="text-right text-primary font-bold">Indice</TableHead>
+          <TableHead className="text-right">Indice</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {data.length > 0 ? (
           data.map((item, index) => (
-            <TableRow key={item.id} className={index === 0 ? 'bg-accent/10' : ''}>
-              <TableCell className="font-bold">
+            <TableRow key={item.id} className={index === 0 ? 'bg-accent/5' : ''}>
+              <TableCell className="font-bold py-2">
                 {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
               </TableCell>
-              <TableCell>{item.prenom} {item.nom}</TableCell>
-              <TableCell><Badge variant="outline">#{item.num_dossard}</Badge></TableCell>
-              <TableCell className="text-right font-black text-primary">{item.indice}</TableCell>
+              <TableCell className="py-2">
+                <div className="font-medium">{item.prenom} {item.nom}</div>
+                <div className="text-[10px] text-muted-foreground">#{item.num_dossard}</div>
+              </TableCell>
+              <TableCell className="text-right font-black text-primary py-2">{item.indice}</TableCell>
             </TableRow>
           ))
         ) : (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-              Aucune donnée disponible.
+            <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
+              Aucune donnée.
             </TableCell>
           </TableRow>
         )}
@@ -209,238 +326,152 @@ export default function RaceResultFinder() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-body">
       <Toaster />
+      
       {/* Header */}
-      <header className="bg-[#3f51b5] text-white py-4 px-6 shadow-md border-b sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-white rounded-full p-1.5">
-              <Trophy className="h-6 w-6 text-[#3f51b5]" />
+      <header className="bg-[#3f51b5] text-white py-3 px-4 shadow-md sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto flex flex-col gap-3">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              <div className="bg-white rounded-full p-1">
+                <Trophy className="h-5 w-5 text-[#3f51b5]" />
+              </div>
+              <h1 className="text-lg font-bold tracking-tight">RaceResult Finder</h1>
             </div>
-            <h1 className="text-xl font-bold tracking-tight">RaceResult Finder</h1>
+
+            {/* Actions for Desktop / Hamburger for Mobile */}
+            <div className="hidden md:flex items-center gap-2">
+              <ActionButtons />
+            </div>
+
+            <div className="md:hidden">
+              <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
+                    <Menu className="h-6 w-6" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[280px]">
+                  <SheetHeader className="mb-6">
+                    <SheetTitle className="text-left flex items-center gap-2">
+                      <ClipboardList className="h-5 w-5 text-primary" />
+                      Menu Principal
+                    </SheetTitle>
+                  </SheetHeader>
+                  <div className="flex flex-col gap-4">
+                    <ActionButtons vertical />
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
           
-          <div className="relative w-full md:w-80 flex items-center">
-            <Search className="absolute left-3 h-4 w-4 text-slate-400" />
+          <div className="relative w-full">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input 
-              placeholder="Rechercher Dossard..." 
-              className="pl-10 h-10 bg-white text-slate-900 border-none rounded-md"
+              type="number"
+              inputMode="numeric"
+              placeholder="Rechercher par numéro de dossard..." 
+              className="pl-10 h-10 bg-white text-slate-900 border-none rounded-md w-full shadow-inner focus-visible:ring-accent"
               value={searchBib}
               onChange={(e) => setSearchBib(e.target.value)}
             />
-          </div>
-
-          <div className="flex flex-wrap gap-2 w-full md:w-auto">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
-                  <Medal className="h-4 w-4" />
-                  Top 5 Indices
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                    <Trophy className="h-5 w-5 text-accent" />
-                    Top 5 Meilleurs Indices
-                  </DialogTitle>
-                </DialogHeader>
-                <Tabs defaultValue="men" className="mt-4">
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="men">Masculin</TabsTrigger>
-                    <TabsTrigger value="women">Féminin</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="men">
-                    <TopFiveTable data={topFiveM} />
-                  </TabsContent>
-                  <TabsContent value="women">
-                    <TopFiveTable data={topFiveF} />
-                  </TabsContent>
-                </Tabs>
-              </DialogContent>
-            </Dialog>
-
-            {isAdmin ? (
-              <div className="flex gap-2">
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
-                      <FileUp className="h-4 w-4" />
-                      Importer
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                      <DialogTitle>Mise à jour des fichiers</DialogTitle>
-                      <DialogDescription>
-                        Collez le contenu de vos fichiers CSV ci-dessous (Coureurs, Résultats, Indices).
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-6 py-4">
-                      <div className="space-y-2">
-                        <label className="text-sm font-semibold">1. Coureurs (Nom, Prenom, Dossard)</label>
-                        <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-24 font-mono text-xs" />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-sm font-semibold">2. Résultats (Nom, Prenom, Temps, Course, Date)</label>
-                        <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-24 font-mono text-xs" />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-sm font-semibold">3. Indices (Nom, Prenom, Indice, Sexe[m/f])</label>
-                        <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-24 font-mono text-xs" />
-                      </div>
-                      <Button onClick={handleImport} className="w-full h-12 text-lg font-bold gap-2">
-                        <CheckCircle2 className="h-5 w-5" />
-                        Confirmer l'importation
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
-                      <Trash2 className="h-4 w-4" />
-                      Supprimer
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Suppression totale</AlertDialogTitle>
-                      <AlertDialogDescription>Voulez-vous vraiment effacer toutes les données ? Cette action est irréversible.</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Annuler</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white hover:bg-destructive/90">Confirmer</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-
-                <Button variant="ghost" size="icon" onClick={handleLogout} className="text-white hover:bg-white/10">
-                  <LogOut className="h-5 w-5" />
-                </Button>
-              </div>
-            ) : (
-              <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="ghost" className="text-white hover:bg-white/10 gap-2">
-                    <Lock className="h-4 w-4" />
-                    Admin
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-xs">
-                  <DialogHeader>
-                    <DialogTitle>Connexion Administrateur</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4 py-2">
-                    <Input 
-                      type="password" 
-                      placeholder="Mot de passe" 
-                      value={passwordInput} 
-                      onChange={(e) => setPasswordInput(e.target.value)} 
-                      onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
-                    />
-                    <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            )}
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl mx-auto w-full p-6 space-y-6">
+      <main className="flex-1 max-w-5xl mx-auto w-full p-4 sm:p-6 space-y-4 sm:space-y-6">
         {!isDataLoaded || (runners.length === 0 && results.length === 0 && indices.length === 0) ? (
-          <div className="h-full flex items-center justify-center py-20">
-             <div className="text-center space-y-4">
-               <FileUp className="h-16 w-16 mx-auto text-slate-300" />
-               <p className="text-xl text-slate-500">La base de données est vide. Connectez-vous en Admin pour importer des fichiers.</p>
+          <div className="h-[60vh] flex items-center justify-center">
+             <div className="text-center space-y-4 px-4">
+               <FileUp className="h-12 w-12 mx-auto text-slate-300" />
+               <p className="text-slate-500 max-w-xs mx-auto">La base de données est vide. Connectez-vous en Admin pour importer vos fichiers CSV.</p>
              </div>
           </div>
         ) : (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Global Stats - Full Width */}
+          <div className="space-y-4 sm:space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            {/* Stats */}
             <Card className="shadow-sm border-none bg-white">
-              <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-4">
+              <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-3 sm:py-4 px-4">
                 <div className="flex items-center gap-2">
                   <ClipboardList className="h-4 w-4 text-[#3f51b5]" />
-                  <CardTitle className="text-sm font-semibold text-slate-900">Statistiques Globales</CardTitle>
+                  <CardTitle className="text-xs font-semibold text-slate-900 uppercase tracking-tight">Statistiques</CardTitle>
                 </div>
               </CardHeader>
-              <CardContent className="pt-2">
-                <div className="p-6 bg-slate-50 rounded-lg">
+              <CardContent className="px-4 py-4">
+                <div className="p-4 sm:p-6 bg-slate-50 rounded-lg flex flex-col items-center sm:items-start">
                   <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-1">Total Coureurs</p>
-                  <p className="text-5xl font-bold text-[#3f51b5]">{runners.length}</p>
+                  <p className="text-4xl sm:text-5xl font-bold text-[#3f51b5]">{runners.length}</p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Runner Profile - Full Width */}
+            {/* Profile */}
             <Card className="shadow-sm border-none bg-white">
-              <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-4">
+              <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-3 sm:py-4 px-4">
                 <div className="flex items-center gap-2">
                   <User className="h-4 w-4 text-[#3f51b5]" />
-                  <CardTitle className="text-sm font-semibold text-slate-900">Profil Coureur</CardTitle>
+                  <CardTitle className="text-xs font-semibold text-slate-900 uppercase tracking-tight">Profil Coureur</CardTitle>
                 </div>
               </CardHeader>
-              <CardContent className="pt-2 pb-12">
+              <CardContent className="px-4 pt-2 pb-6 sm:pb-12">
                 {selectedRunner ? (
-                  <div className="space-y-6">
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="text-3xl font-bold text-slate-900">{selectedRunner.prenom} {selectedRunner.nom}</p>
-                        <p className="text-xs text-slate-400 uppercase tracking-widest font-semibold mt-1">Dossard #{selectedRunner.num_dossard}</p>
+                  <div className="space-y-4 sm:space-y-6">
+                    <div className="flex justify-between items-center gap-4">
+                      <div className="min-w-0">
+                        <p className="text-xl sm:text-3xl font-bold text-slate-900 truncate">
+                          {selectedRunner.prenom} {selectedRunner.nom}
+                        </p>
+                        <p className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mt-1">
+                          Dossard #{selectedRunner.num_dossard}
+                        </p>
                       </div>
-                      <div className="bg-[#3f51b5] h-16 w-16 rounded-full flex items-center justify-center shadow-lg">
-                         <span className="text-white font-bold text-2xl">{selectedRunner.num_dossard}</span>
+                      <div className="bg-[#3f51b5] h-12 w-12 sm:h-16 sm:w-16 rounded-full flex-shrink-0 flex items-center justify-center shadow-lg">
+                         <span className="text-white font-bold text-lg sm:text-2xl">{selectedRunner.num_dossard}</span>
                       </div>
                     </div>
                     
                     {indices.find(ind => ind.id === selectedRunner.id) && (
-                      <div className="bg-[#3f51b5]/5 p-6 rounded-lg border border-[#3f51b5]/10 max-w-xs">
-                        <p className="text-[10px] text-[#3f51b5]/60 uppercase font-bold tracking-widest">Indice de Performance</p>
-                        <p className="text-5xl font-bold text-[#3f51b5] mt-1">
+                      <div className="bg-[#3f51b5]/5 p-4 sm:p-6 rounded-lg border border-[#3f51b5]/10 w-full sm:max-w-xs">
+                        <p className="text-[10px] text-[#3f51b5]/60 uppercase font-bold tracking-widest text-center sm:text-left">Indice Performance</p>
+                        <p className="text-4xl sm:text-5xl font-bold text-[#3f51b5] mt-1 text-center sm:text-left">
                           {indices.find(ind => ind.id === selectedRunner.id)?.indice}
                         </p>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="text-center py-20">
-                    <Search className="h-12 w-12 mx-auto text-slate-200 mb-4" />
-                    <p className="text-slate-400 text-sm italic">Entrez un numéro de dossard pour voir les détails</p>
+                  <div className="text-center py-8 sm:py-16">
+                    <Search className="h-10 w-10 mx-auto text-slate-200 mb-3" />
+                    <p className="text-slate-400 text-sm italic">Entrez un numéro de dossard en haut</p>
                   </div>
                 )}
               </CardContent>
             </Card>
 
-            {/* 5 Derniers Résultats - Full Width Table */}
+            {/* Results */}
             <Card className="shadow-sm border-none bg-white overflow-hidden">
-              <CardHeader className="py-6 px-6">
-                <div>
-                  <CardTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <CardHeader className="py-4 px-4 border-b border-slate-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <CardTitle className="text-base font-bold text-slate-900 flex flex-wrap items-center gap-2">
                     5 Derniers Résultats
                     {selectedRunner && (
-                      <Badge className="bg-[#3f51b5] text-white hover:bg-[#3f51b5]/90 border-none ml-2">
-                        {selectedRunner.prenom} {selectedRunner.nom}
+                      <Badge className="bg-[#3f51b5] text-white hover:bg-[#3f51b5]/90 border-none px-2 py-0">
+                        {selectedRunner.prenom}
                       </Badge>
                     )}
                   </CardTitle>
-                  <CardDescription className="text-slate-400 text-xs mt-1">
-                    Affichage des dernières performances par date décroissante.
-                  </CardDescription>
                 </div>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader className="bg-slate-50 border-y">
+                <div className="overflow-x-auto scrollbar-hide">
+                  <Table className="min-w-[500px] sm:min-w-full">
+                    <TableHeader className="bg-slate-50/50">
                       <TableRow>
-                        <TableHead className="w-24 px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Dossard</TableHead>
-                        <TableHead className="px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Coureur</TableHead>
-                        <TableHead className="px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Course</TableHead>
-                        <TableHead className="px-6 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Date (AAAA/MM/JJ)</TableHead>
-                        <TableHead className="px-6 text-right text-[11px] font-bold text-slate-500 uppercase tracking-wider">Temps</TableHead>
+                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dos.</TableHead>
+                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Course</TableHead>
+                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date</TableHead>
+                        <TableHead className="px-4 h-10 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider">Temps</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -451,21 +482,21 @@ export default function RaceResultFinder() {
                           return (
                             <TableRow 
                               key={res.id} 
-                              className={`border-b border-slate-100 hover:bg-slate-50 transition-colors ${isHighlighted ? 'bg-[#3f51b5]/5' : ''}`}
+                              className={`border-b border-slate-50 hover:bg-slate-50/80 transition-colors ${isHighlighted ? 'bg-[#3f51b5]/5' : ''}`}
                             >
-                              <TableCell className="px-6 py-4">
-                                <Badge variant="outline" className="text-slate-600 font-medium">
-                                  {res.runner_num_dossard}
+                              <TableCell className="px-4 py-3">
+                                <Badge variant="outline" className="text-[10px] border-slate-200">
+                                  #{res.runner_num_dossard}
                                 </Badge>
                               </TableCell>
-                              <TableCell className="px-6 py-4 text-sm text-slate-700">
-                                {res.prenom} {res.nom}
+                              <TableCell className="px-4 py-3">
+                                <div className="text-xs font-semibold text-slate-700">{res.nom_de_course}</div>
+                                <div className="text-[10px] text-slate-400 truncate">{res.prenom} {res.nom}</div>
                               </TableCell>
-                              <TableCell className="px-6 py-4 text-sm text-slate-500">{res.nom_de_course}</TableCell>
-                              <TableCell className="px-6 py-4 text-xs text-slate-400 font-mono">
+                              <TableCell className="px-4 py-3 text-[10px] text-slate-400 font-mono">
                                 {res.date.replaceAll('-', '/')}
                               </TableCell>
-                              <TableCell className="px-6 py-4 text-right font-mono font-bold text-[#3f51b5]">
+                              <TableCell className="px-4 py-3 text-right font-mono font-bold text-xs text-[#3f51b5]">
                                 {res.temps}
                               </TableCell>
                             </TableRow>
@@ -473,8 +504,8 @@ export default function RaceResultFinder() {
                         })
                       ) : (
                         <TableRow>
-                          <TableCell colSpan={5} className="text-center py-20 text-slate-400 text-sm">
-                            Aucun résultat ne correspond à la recherche.
+                          <TableCell colSpan={4} className="text-center py-12 text-slate-400 text-xs">
+                            Aucun résultat disponible.
                           </TableCell>
                         </TableRow>
                       )}
@@ -487,9 +518,9 @@ export default function RaceResultFinder() {
         )}
       </main>
 
-      <footer className="bg-transparent py-8 px-6 text-center">
-         <p className="text-[11px] text-slate-400 font-medium tracking-widest uppercase">
-           RaceResult Finder &bull; Outil Speaker Officiel &bull; &copy; 2024
+      <footer className="py-6 px-4 text-center">
+         <p className="text-[9px] sm:text-[11px] text-slate-400 font-medium tracking-widest uppercase">
+           RaceResult Finder &bull; Outil Speaker &copy; 2024
          </p>
       </footer>
     </div>
