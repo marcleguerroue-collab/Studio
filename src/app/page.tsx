@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -134,7 +133,7 @@ export default function RaceResultFinder() {
     }
 
     list.sort((a, b) => b.date.localeCompare(a.date));
-    return list.slice(0, 5);
+    return list.slice(0, 10); // Augmenté à 10 pour plus de visibilité
   }, [results, runners, selectedRunner]);
 
   const handleImport = () => {
@@ -390,23 +389,7 @@ export default function RaceResultFinder() {
           </div>
         ) : (
           <div className="space-y-4 sm:space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            {/* Stats */}
-            <Card className="shadow-sm border-none bg-white">
-              <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-3 sm:py-4 px-4">
-                <div className="flex items-center gap-2">
-                  <ClipboardList className="h-4 w-4 text-[#3f51b5]" />
-                  <CardTitle className="text-xs font-semibold text-slate-900 uppercase tracking-tight">Statistiques</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 py-4">
-                <div className="p-4 sm:p-6 bg-slate-50 rounded-lg flex flex-col items-center sm:items-start">
-                  <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mb-1">Total Coureurs</p>
-                  <p className="text-4xl sm:text-5xl font-bold text-[#3f51b5]">{runners.length}</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Profile */}
+            {/* Profile (Remonté tout en haut) */}
             <Card className="shadow-sm border-none bg-white">
               <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-3 sm:py-4 px-4">
                 <div className="flex items-center gap-2">
@@ -454,7 +437,7 @@ export default function RaceResultFinder() {
               <CardHeader className="py-4 px-4 border-b border-slate-100">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <CardTitle className="text-base font-bold text-slate-900 flex flex-wrap items-center gap-2">
-                    5 Derniers Résultats
+                    Derniers Résultats
                     {selectedRunner && (
                       <Badge className="bg-[#3f51b5] text-white hover:bg-[#3f51b5]/90 border-none px-2 py-0">
                         {selectedRunner.prenom}
