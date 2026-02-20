@@ -18,7 +18,7 @@ import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-uti
 import { useToast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
 
-// Composant de tableau pour le Top 5
+// Composant stable pour le Top 5
 const TopFiveTable = ({ data }: { data: any[] }) => (
   <Table className="text-xs sm:text-sm">
     <TableHeader>
@@ -53,6 +53,57 @@ const TopFiveTable = ({ data }: { data: any[] }) => (
   </Table>
 );
 
+// COMPOSANT DE CONNEXION ISOLE (pour éviter le bug de focus/sélection)
+const LoginDialog = ({ 
+  isOpen, 
+  onOpenChange, 
+  onLogin 
+}: { 
+  isOpen: boolean, 
+  onOpenChange: (open: boolean) => void,
+  onLogin: () => void 
+}) => {
+  const [password, setPassword] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setPassword("");
+      setTimeout(() => inputRef.current?.focus(), 150);
+    }
+  }, [isOpen]);
+
+  const handleSubmit = () => {
+    if (password === "Sulniac56!") {
+      onLogin();
+      onOpenChange(false);
+    } else {
+      alert("Mot de passe incorrect");
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
+        <DialogHeader>
+          <DialogTitle>Connexion Admin</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 py-2">
+          <Input 
+            ref={inputRef}
+            type="password" 
+            placeholder="Mot de passe" 
+            value={password} 
+            onChange={(e) => setPassword(e.target.value)} 
+            onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+          />
+          <Button onClick={handleSubmit} className="w-full">Se connecter</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 export default function RaceResultFinder() {
   const { toast } = useToast();
   const [runners, setRunners] = useState<Runner[]>([]);
@@ -68,10 +119,6 @@ export default function RaceResultFinder() {
   const [isTop5DialogOpen, setIsTop5DialogOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  // Login input state
-  const [adminPassword, setAdminPassword] = useState("");
-  const loginInputRef = useRef<HTMLInputElement>(null);
-
   // Temporary state for CSV import
   const [runnersInput, setRunnersInput] = useState("");
   const [resultsInput, setResultsInput] = useState("");
@@ -96,16 +143,6 @@ export default function RaceResultFinder() {
     }
   }, []);
 
-  // Focus the login input when dialog opens
-  useEffect(() => {
-    if (isLoginDialogOpen) {
-      setAdminPassword(""); // Reset when opening
-      setTimeout(() => {
-        loginInputRef.current?.focus();
-      }, 100);
-    }
-  }, [isLoginDialogOpen]);
-
   // Save data to localStorage
   useEffect(() => {
     if (isDataLoaded) {
@@ -115,24 +152,14 @@ export default function RaceResultFinder() {
     }
   }, [runners, results, indices, isDataLoaded]);
 
-  const handleAdminLogin = () => {
-    if (adminPassword.trim() === "Sulniac56!") {
-      setIsAdmin(true);
-      sessionStorage.setItem('admin_session', 'true');
-      setIsLoginDialogOpen(false);
-      setIsMobileMenuOpen(false);
-      setAdminPassword("");
-      toast({
-        title: "Accès Administrateur",
-        description: "Vous êtes maintenant connecté.",
-      });
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Erreur",
-        description: "Mot de passe incorrect.",
-      });
-    }
+  const handleAdminLoginSuccess = () => {
+    setIsAdmin(true);
+    sessionStorage.setItem('admin_session', 'true');
+    setIsMobileMenuOpen(false);
+    toast({
+      title: "Accès Administrateur",
+      description: "Vous êtes maintenant connecté.",
+    });
   };
 
   const handleLogout = () => {
@@ -227,25 +254,12 @@ export default function RaceResultFinder() {
     <div className="min-h-screen flex flex-col bg-slate-50 font-body">
       <Toaster />
       
-      {/* DIALOGS */}
-      <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
-        <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Connexion Admin</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <Input 
-              ref={loginInputRef}
-              type="password" 
-              placeholder="Mot de passe" 
-              value={adminPassword} 
-              onChange={(e) => setAdminPassword(e.target.value)} 
-              onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
-            />
-            <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* DIALOGS - Placed at root to avoid focus issues */}
+      <LoginDialog 
+        isOpen={isLoginDialogOpen} 
+        onOpenChange={setIsLoginDialogOpen} 
+        onLogin={handleAdminLoginSuccess} 
+      />
 
       <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
         <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
