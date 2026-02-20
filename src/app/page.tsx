@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Search, Trophy, User, ClipboardList, FileUp, Medal, Trash2, Lock, LogOut, CheckCircle2, Menu } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,6 +17,24 @@ import { Runner, RaceResult, IndexData } from '@/lib/types';
 import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-utils';
 import { useToast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
+
+// Composant stable pour le formulaire de connexion (évite le bug de focus/sélection)
+const LoginForm = ({ onLogin }: { onLogin: (pass: string) => void }) => {
+  const [pass, setPass] = useState("");
+  return (
+    <div className="space-y-4 py-2">
+      <Input 
+        type="password" 
+        placeholder="Mot de passe" 
+        value={pass} 
+        onChange={(e) => setPass(e.target.value)} 
+        onKeyDown={(e) => e.key === 'Enter' && onLogin(pass)}
+        autoFocus
+      />
+      <Button onClick={() => onLogin(pass)} className="w-full">Se connecter</Button>
+    </div>
+  );
+};
 
 // Composant de tableau pour le Top 5
 const TopFiveTable = ({ data }: { data: any[] }) => (
@@ -63,7 +81,6 @@ export default function RaceResultFinder() {
 
   // Admin states
   const [isAdmin, setIsAdmin] = useState(false);
-  const [passwordInput, setPasswordInput] = useState("");
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [isTop5DialogOpen, setIsTop5DialogOpen] = useState(false);
@@ -102,13 +119,12 @@ export default function RaceResultFinder() {
     }
   }, [runners, results, indices, isDataLoaded]);
 
-  const handleAdminLogin = () => {
-    if (passwordInput.trim() === "Sulniac56!") {
+  const handleAdminLogin = (password: string) => {
+    if (password.trim() === "Sulniac56!") {
       setIsAdmin(true);
       sessionStorage.setItem('admin_session', 'true');
       setIsLoginDialogOpen(false);
       setIsMobileMenuOpen(false);
-      setPasswordInput("");
       toast({
         title: "Accès Administrateur",
         description: "Vous êtes maintenant connecté.",
@@ -136,7 +152,7 @@ export default function RaceResultFinder() {
     return runners.find(r => r.num_dossard === searchBib);
   }, [searchBib, runners]);
 
-  const getTopFive = (gender: 'm' | 'f') => {
+  const getTopFive = useCallback((gender: 'm' | 'f') => {
     return [...indices]
       .filter(item => item.sexe === gender)
       .sort((a, b) => parseFloat(b.indice) - parseFloat(a.indice))
@@ -148,10 +164,10 @@ export default function RaceResultFinder() {
           num_dossard: runner?.num_dossard || "N/A"
         };
       });
-  };
+  }, [indices, runners]);
 
-  const topFiveM = useMemo(() => getTopFive('m'), [indices, runners]);
-  const topFiveF = useMemo(() => getTopFive('f'), [indices, runners]);
+  const topFiveM = useMemo(() => getTopFive('m'), [getTopFive]);
+  const topFiveF = useMemo(() => getTopFive('f'), [getTopFive]);
 
   const displayResults = useMemo(() => {
     let list = results.map(res => {
@@ -214,22 +230,13 @@ export default function RaceResultFinder() {
     <div className="min-h-screen flex flex-col bg-slate-50 font-body">
       <Toaster />
       
-      {/* DIALOGS - Placed at the top level to avoid focus issues */}
+      {/* DIALOGS */}
       <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
         <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
           <DialogHeader>
             <DialogTitle>Connexion Admin</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <Input 
-              type="password" 
-              placeholder="Mot de passe" 
-              value={passwordInput} 
-              onChange={(e) => setPasswordInput(e.target.value)} 
-              onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
-            />
-            <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
-          </div>
+          <LoginForm onLogin={handleAdminLogin} />
         </DialogContent>
       </Dialog>
 
