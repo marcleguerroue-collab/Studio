@@ -17,6 +17,41 @@ import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-uti
 import { useToast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
 
+// Composant de tableau pour le Top 5 défini en dehors pour éviter les re-montages
+const TopFiveTable = ({ data }: { data: any[] }) => (
+  <Table className="text-xs sm:text-sm">
+    <TableHeader>
+      <TableRow>
+        <TableHead className="w-10">#</TableHead>
+        <TableHead>Coureur</TableHead>
+        <TableHead className="text-right">Indice</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {data.length > 0 ? (
+        data.map((item, index) => (
+          <TableRow key={item.id} className={index === 0 ? 'bg-accent/5' : ''}>
+            <TableCell className="font-bold py-2">
+              {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+            </TableCell>
+            <TableCell className="py-2">
+              <div className="font-medium">{item.prenom} {item.nom}</div>
+              <div className="text-[10px] text-muted-foreground">#{item.num_dossard}</div>
+            </TableCell>
+            <TableCell className="text-right font-black text-primary py-2">{item.indice}</TableCell>
+          </TableRow>
+        ))
+      ) : (
+        <TableRow>
+          <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
+            Aucune donnée.
+          </TableCell>
+        </TableRow>
+      )}
+    </TableBody>
+  </Table>
+);
+
 export default function RaceResultFinder() {
   const { toast } = useToast();
   const [runners, setRunners] = useState<Runner[]>([]);
@@ -38,7 +73,6 @@ export default function RaceResultFinder() {
 
   // Load data and admin session on mount
   useEffect(() => {
-    // Data persistence
     const savedRunners = localStorage.getItem('race_runners');
     const savedResults = localStorage.getItem('race_results');
     const savedIndices = localStorage.getItem('race_indices');
@@ -49,7 +83,6 @@ export default function RaceResultFinder() {
       if (savedIndices) setIndices(JSON.parse(savedIndices));
       setIsDataLoaded(true);
     } else {
-      // Demo data
       const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
       const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
       const defaultIndices = "Doe,John,85,m\nSmith,Alice,92,f\nBrown,Charlie,78,m\nGarcia,Maria,88,f\nWilson,David,82,m\nTaylor,Emma,95,f";
@@ -60,7 +93,6 @@ export default function RaceResultFinder() {
       setIsDataLoaded(true);
     }
 
-    // Admin session persistence
     const adminSession = sessionStorage.getItem('admin_session');
     if (adminSession === 'true') {
       setIsAdmin(true);
@@ -181,7 +213,8 @@ export default function RaceResultFinder() {
     });
   };
 
-  const ActionButtons = ({ vertical = false }: { vertical?: boolean }) => (
+  // Contenu des boutons d'action (rendu en ligne pour éviter les problèmes de focus)
+  const renderActionButtons = (vertical = false) => (
     <div className={`flex ${vertical ? 'flex-col space-y-2' : 'flex-row space-x-2'}`}>
       <Dialog>
         <DialogTrigger asChild>
@@ -290,6 +323,7 @@ export default function RaceResultFinder() {
                 value={passwordInput} 
                 onChange={(e) => setPasswordInput(e.target.value)} 
                 onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
+                autoFocus={false}
               />
               <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
             </div>
@@ -297,40 +331,6 @@ export default function RaceResultFinder() {
         </Dialog>
       )}
     </div>
-  );
-
-  const TopFiveTable = ({ data }: { data: any[] }) => (
-    <Table className="text-xs sm:text-sm">
-      <TableHeader>
-        <TableRow>
-          <TableHead className="w-10">#</TableHead>
-          <TableHead>Coureur</TableHead>
-          <TableHead className="text-right">Indice</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.length > 0 ? (
-          data.map((item, index) => (
-            <TableRow key={item.id} className={index === 0 ? 'bg-accent/5' : ''}>
-              <TableCell className="font-bold py-2">
-                {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
-              </TableCell>
-              <TableCell className="py-2">
-                <div className="font-medium">{item.prenom} {item.nom}</div>
-                <div className="text-[10px] text-muted-foreground">#{item.num_dossard}</div>
-              </TableCell>
-              <TableCell className="text-right font-black text-primary py-2">{item.indice}</TableCell>
-            </TableRow>
-          ))
-        ) : (
-          <TableRow>
-            <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
-              Aucune donnée.
-            </TableCell>
-          </TableRow>
-        )}
-      </TableBody>
-    </Table>
   );
 
   return (
@@ -349,7 +349,7 @@ export default function RaceResultFinder() {
             </div>
 
             <div className="hidden md:flex items-center gap-2">
-              <ActionButtons />
+              {renderActionButtons(false)}
             </div>
 
             <div className="md:hidden">
@@ -367,7 +367,7 @@ export default function RaceResultFinder() {
                     </SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col gap-4">
-                    <ActionButtons vertical />
+                    {renderActionButtons(true)}
                   </div>
                 </SheetContent>
               </Sheet>
