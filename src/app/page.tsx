@@ -35,17 +35,38 @@ export default function RaceResultFinder() {
   const [resultsInput, setResultsInput] = useState("");
   const [indicesInput, setIndicesInput] = useState("");
 
+  // Load data from localStorage on mount
   useEffect(() => {
-    // Demo data for initial load
-    const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
-    const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
-    const defaultIndices = "Doe,John,85,m\nSmith,Alice,92,f\nBrown,Charlie,78,m\nGarcia,Maria,88,f\nWilson,David,82,m\nTaylor,Emma,95,f";
-    
-    setRunners(parseRunnersCsv(defaultRunners));
-    setResults(parseResultsCsv(defaultResults));
-    setIndices(parseIndicesCsv(defaultIndices));
-    setIsDataLoaded(true);
+    const savedRunners = localStorage.getItem('race_runners');
+    const savedResults = localStorage.getItem('race_results');
+    const savedIndices = localStorage.getItem('race_indices');
+
+    if (savedRunners || savedResults || savedIndices) {
+      if (savedRunners) setRunners(JSON.parse(savedRunners));
+      if (savedResults) setResults(JSON.parse(savedResults));
+      if (savedIndices) setIndices(JSON.parse(savedIndices));
+      setIsDataLoaded(true);
+    } else {
+      // Demo data for initial load if nothing is saved
+      const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
+      const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
+      const defaultIndices = "Doe,John,85,m\nSmith,Alice,92,f\nBrown,Charlie,78,m\nGarcia,Maria,88,f\nWilson,David,82,m\nTaylor,Emma,95,f";
+      
+      setRunners(parseRunnersCsv(defaultRunners));
+      setResults(parseResultsCsv(defaultResults));
+      setIndices(parseIndicesCsv(defaultIndices));
+      setIsDataLoaded(true);
+    }
   }, []);
+
+  // Save data to localStorage whenever it changes
+  useEffect(() => {
+    if (isDataLoaded) {
+      localStorage.setItem('race_runners', JSON.stringify(runners));
+      localStorage.setItem('race_results', JSON.stringify(results));
+      localStorage.setItem('race_indices', JSON.stringify(indices));
+    }
+  }, [runners, results, indices, isDataLoaded]);
 
   const handleAdminLogin = () => {
     if (passwordInput === "Sulniac56!") {
@@ -139,6 +160,12 @@ export default function RaceResultFinder() {
     setIndicesInput("");
     setIsDataLoaded(false);
     setSearchBib("");
+    
+    // Clear localStorage
+    localStorage.removeItem('race_runners');
+    localStorage.removeItem('race_results');
+    localStorage.removeItem('race_indices');
+
     toast({
       variant: "destructive",
       title: "Données supprimées",
