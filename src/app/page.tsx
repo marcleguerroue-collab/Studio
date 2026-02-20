@@ -65,8 +65,9 @@ export default function RaceResultFinder() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [passwordInput, setPasswordInput] = useState("");
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+  const [isTop5DialogOpen, setIsTop5DialogOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Temporary state for CSV import
   const [runnersInput, setRunnersInput] = useState("");
@@ -209,90 +210,11 @@ export default function RaceResultFinder() {
     });
   };
 
-  const ActionTriggers = ({ vertical = false }: { vertical?: boolean }) => (
-    <div className={`flex ${vertical ? 'flex-col space-y-2' : 'flex-row space-x-2'}`}>
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
-            <Medal className="h-4 w-4" />
-            Top 5 Indices
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="max-w-[95vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-accent" />
-              Top 5 Meilleurs Indices
-            </DialogTitle>
-          </DialogHeader>
-          <Tabs defaultValue="men" className="mt-4">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="men">Masculin</TabsTrigger>
-              <TabsTrigger value="women">Féminin</TabsTrigger>
-            </TabsList>
-            <TabsContent value="men">
-              <TopFiveTable data={topFiveM} />
-            </TabsContent>
-            <TabsContent value="women">
-              <TopFiveTable data={topFiveF} />
-            </TabsContent>
-          </Tabs>
-        </DialogContent>
-      </Dialog>
-
-      {isAdmin ? (
-        <>
-          <Button 
-            variant={vertical ? "outline" : "ghost"} 
-            onClick={() => setIsImportDialogOpen(true)}
-            className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}
-          >
-            <FileUp className="h-4 w-4" />
-            Importer
-          </Button>
-
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start text-destructive hover:text-destructive`}>
-                <Trash2 className="h-4 w-4" />
-                Supprimer Tout
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="max-w-[90vw] rounded-lg">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Suppression totale</AlertDialogTitle>
-                <AlertDialogDescription>Action irréversible. Voulez-vous continuer ?</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Annuler</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white hover:bg-destructive/90">Confirmer</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-
-          <Button variant={vertical ? "outline" : "ghost"} onClick={handleLogout} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
-            <LogOut className="h-4 w-4" />
-            Déconnexion
-          </Button>
-        </>
-      ) : (
-        <Button 
-          variant={vertical ? "outline" : "ghost"} 
-          onClick={() => setIsLoginDialogOpen(true)}
-          className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}
-        >
-          <Lock className="h-4 w-4" />
-          Admin
-        </Button>
-      )}
-    </div>
-  );
-
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-body">
       <Toaster />
       
-      {/* Admin Login Dialog - Placed here for maximum stability */}
+      {/* DIALOGS - Placed at the top level to avoid focus issues */}
       <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
         <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
           <DialogHeader>
@@ -305,14 +227,12 @@ export default function RaceResultFinder() {
               value={passwordInput} 
               onChange={(e) => setPasswordInput(e.target.value)} 
               onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
-              autoFocus
             />
             <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Import Dialog */}
       <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
         <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
           <DialogHeader>
@@ -339,6 +259,29 @@ export default function RaceResultFinder() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={isTop5DialogOpen} onOpenChange={setIsTop5DialogOpen}>
+        <DialogContent className="max-w-[95vw] sm:max-w-md rounded-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Trophy className="h-5 w-5 text-accent" />
+              Top 5 Meilleurs Indices
+            </DialogTitle>
+          </DialogHeader>
+          <Tabs defaultValue="men" className="mt-4">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="men">Masculin</TabsTrigger>
+              <TabsTrigger value="women">Féminin</TabsTrigger>
+            </TabsList>
+            <TabsContent value="men">
+              <TopFiveTable data={topFiveM} />
+            </TabsContent>
+            <TabsContent value="women">
+              <TopFiveTable data={topFiveF} />
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
       
       {/* Header */}
       <header className="bg-[#3f51b5] text-white py-3 px-4 shadow-md sticky top-0 z-50">
@@ -351,10 +294,51 @@ export default function RaceResultFinder() {
               <h1 className="text-lg font-bold tracking-tight">RaceResult Finder</h1>
             </div>
 
+            {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-2">
-              <ActionTriggers />
+              <Button variant="ghost" onClick={() => setIsTop5DialogOpen(true)} className="text-white hover:bg-white/10 gap-2">
+                <Medal className="h-4 w-4" />
+                Top 5 Indices
+              </Button>
+
+              {isAdmin ? (
+                <>
+                  <Button variant="ghost" onClick={() => setIsImportDialogOpen(true)} className="text-white hover:bg-white/10 gap-2">
+                    <FileUp className="h-4 w-4" />
+                    Importer
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="ghost" className="text-white hover:bg-white/10 gap-2 text-destructive hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                        Supprimer Tout
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="max-w-[90vw] rounded-lg">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Suppression totale</AlertDialogTitle>
+                        <AlertDialogDescription>Action irréversible. Voulez-vous continuer ?</AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Annuler</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white hover:bg-destructive/90">Confirmer</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                  <Button variant="ghost" onClick={handleLogout} className="text-white hover:bg-white/10 gap-2">
+                    <LogOut className="h-4 w-4" />
+                    Déconnexion
+                  </Button>
+                </>
+              ) : (
+                <Button variant="ghost" onClick={() => setIsLoginDialogOpen(true)} className="text-white hover:bg-white/10 gap-2">
+                  <Lock className="h-4 w-4" />
+                  Admin
+                </Button>
+              )}
             </div>
 
+            {/* Mobile Navigation */}
             <div className="md:hidden">
               <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
                 <SheetTrigger asChild>
@@ -369,8 +353,46 @@ export default function RaceResultFinder() {
                       Menu Principal
                     </SheetTitle>
                   </SheetHeader>
-                  <div className="flex flex-col gap-4">
-                    <ActionTriggers vertical={true} />
+                  <div className="flex flex-col gap-3">
+                    <Button variant="outline" onClick={() => { setIsTop5DialogOpen(true); setIsMobileMenuOpen(false); }} className="justify-start gap-2">
+                      <Medal className="h-4 w-4" />
+                      Top 5 Indices
+                    </Button>
+                    {isAdmin ? (
+                      <>
+                        <Button variant="outline" onClick={() => { setIsImportDialogOpen(true); setIsMobileMenuOpen(false); }} className="justify-start gap-2">
+                          <FileUp className="h-4 w-4" />
+                          Importer
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline" className="justify-start gap-2 text-destructive">
+                              <Trash2 className="h-4 w-4" />
+                              Supprimer Tout
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent className="max-w-[90vw] rounded-lg">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Suppression totale</AlertDialogTitle>
+                              <AlertDialogDescription>Action irréversible.</AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Annuler</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleDeleteAll}>Confirmer</AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                        <Button variant="outline" onClick={handleLogout} className="justify-start gap-2">
+                          <LogOut className="h-4 w-4" />
+                          Déconnexion
+                        </Button>
+                      </>
+                    ) : (
+                      <Button variant="outline" onClick={() => { setIsLoginDialogOpen(true); setIsMobileMenuOpen(false); }} className="justify-start gap-2">
+                        <Lock className="h-4 w-4" />
+                        Admin
+                      </Button>
+                    )}
                   </div>
                 </SheetContent>
               </Sheet>
