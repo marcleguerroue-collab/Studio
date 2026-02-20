@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Search, Trophy, User, ClipboardList, FileUp, Medal, Trash2, Lock, LogOut, CheckCircle2, Menu } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,24 +17,6 @@ import { Runner, RaceResult, IndexData } from '@/lib/types';
 import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-utils';
 import { useToast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
-
-// Composant stable pour le formulaire de connexion (évite le bug de focus/sélection)
-const LoginForm = ({ onLogin }: { onLogin: (pass: string) => void }) => {
-  const [pass, setPass] = useState("");
-  return (
-    <div className="space-y-4 py-2">
-      <Input 
-        type="password" 
-        placeholder="Mot de passe" 
-        value={pass} 
-        onChange={(e) => setPass(e.target.value)} 
-        onKeyDown={(e) => e.key === 'Enter' && onLogin(pass)}
-        autoFocus
-      />
-      <Button onClick={() => onLogin(pass)} className="w-full">Se connecter</Button>
-    </div>
-  );
-};
 
 // Composant de tableau pour le Top 5
 const TopFiveTable = ({ data }: { data: any[] }) => (
@@ -85,6 +67,10 @@ export default function RaceResultFinder() {
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [isTop5DialogOpen, setIsTop5DialogOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  // Login input state
+  const [adminPassword, setAdminPassword] = useState("");
+  const loginInputRef = useRef<HTMLInputElement>(null);
 
   // Temporary state for CSV import
   const [runnersInput, setRunnersInput] = useState("");
@@ -110,6 +96,16 @@ export default function RaceResultFinder() {
     }
   }, []);
 
+  // Focus the login input when dialog opens
+  useEffect(() => {
+    if (isLoginDialogOpen) {
+      setAdminPassword(""); // Reset when opening
+      setTimeout(() => {
+        loginInputRef.current?.focus();
+      }, 100);
+    }
+  }, [isLoginDialogOpen]);
+
   // Save data to localStorage
   useEffect(() => {
     if (isDataLoaded) {
@@ -119,12 +115,13 @@ export default function RaceResultFinder() {
     }
   }, [runners, results, indices, isDataLoaded]);
 
-  const handleAdminLogin = (password: string) => {
-    if (password.trim() === "Sulniac56!") {
+  const handleAdminLogin = () => {
+    if (adminPassword.trim() === "Sulniac56!") {
       setIsAdmin(true);
       sessionStorage.setItem('admin_session', 'true');
       setIsLoginDialogOpen(false);
       setIsMobileMenuOpen(false);
+      setAdminPassword("");
       toast({
         title: "Accès Administrateur",
         description: "Vous êtes maintenant connecté.",
@@ -236,7 +233,17 @@ export default function RaceResultFinder() {
           <DialogHeader>
             <DialogTitle>Connexion Admin</DialogTitle>
           </DialogHeader>
-          <LoginForm onLogin={handleAdminLogin} />
+          <div className="space-y-4 py-2">
+            <Input 
+              ref={loginInputRef}
+              type="password" 
+              placeholder="Mot de passe" 
+              value={adminPassword} 
+              onChange={(e) => setAdminPassword(e.target.value)} 
+              onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
+            />
+            <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
+          </div>
         </DialogContent>
       </Dialog>
 
