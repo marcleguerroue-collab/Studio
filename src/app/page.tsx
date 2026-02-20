@@ -36,8 +36,9 @@ export default function RaceResultFinder() {
   const [resultsInput, setResultsInput] = useState("");
   const [indicesInput, setIndicesInput] = useState("");
 
-  // Load data from localStorage on mount
+  // Load data and admin session on mount
   useEffect(() => {
+    // Data persistence
     const savedRunners = localStorage.getItem('race_runners');
     const savedResults = localStorage.getItem('race_results');
     const savedIndices = localStorage.getItem('race_indices');
@@ -58,6 +59,12 @@ export default function RaceResultFinder() {
       setIndices(parseIndicesCsv(defaultIndices));
       setIsDataLoaded(true);
     }
+
+    // Admin session persistence
+    const adminSession = sessionStorage.getItem('admin_session');
+    if (adminSession === 'true') {
+      setIsAdmin(true);
+    }
   }, []);
 
   // Save data to localStorage
@@ -70,9 +77,11 @@ export default function RaceResultFinder() {
   }, [runners, results, indices, isDataLoaded]);
 
   const handleAdminLogin = () => {
-    if (passwordInput === "Sulniac56!") {
+    if (passwordInput.trim() === "Sulniac56!") {
       setIsAdmin(true);
+      sessionStorage.setItem('admin_session', 'true');
       setIsLoginDialogOpen(false);
+      setIsMobileMenuOpen(false);
       setPasswordInput("");
       toast({
         title: "Accès Administrateur",
@@ -89,6 +98,8 @@ export default function RaceResultFinder() {
 
   const handleLogout = () => {
     setIsAdmin(false);
+    sessionStorage.removeItem('admin_session');
+    setIsMobileMenuOpen(false);
     toast({
       description: "Vous avez été déconnecté.",
     });
@@ -133,7 +144,7 @@ export default function RaceResultFinder() {
     }
 
     list.sort((a, b) => b.date.localeCompare(a.date));
-    return list.slice(0, 10); // Augmenté à 10 pour plus de visibilité
+    return list.slice(0, 10);
   }, [results, runners, selectedRunner]);
 
   const handleImport = () => {
@@ -337,7 +348,6 @@ export default function RaceResultFinder() {
               <h1 className="text-lg font-bold tracking-tight">RaceResult Finder</h1>
             </div>
 
-            {/* Actions for Desktop / Hamburger for Mobile */}
             <div className="hidden md:flex items-center gap-2">
               <ActionButtons />
             </div>
@@ -389,7 +399,7 @@ export default function RaceResultFinder() {
           </div>
         ) : (
           <div className="space-y-4 sm:space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            {/* Profile (Remonté tout en haut) */}
+            {/* Profile */}
             <Card className="shadow-sm border-none bg-white">
               <CardHeader className="pb-2 border-l-4 border-l-[#3f51b5] py-3 sm:py-4 px-4">
                 <div className="flex items-center gap-2">
