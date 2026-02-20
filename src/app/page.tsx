@@ -17,7 +17,7 @@ import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-uti
 import { useToast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
 
-// Composant de tableau pour le Top 5 défini en dehors pour éviter les re-montages
+// Composant de tableau pour le Top 5
 const TopFiveTable = ({ data }: { data: any[] }) => (
   <Table className="text-xs sm:text-sm">
     <TableHeader>
@@ -52,6 +52,144 @@ const TopFiveTable = ({ data }: { data: any[] }) => (
   </Table>
 );
 
+// Composant stable pour les boutons d'action
+const ActionButtons = ({ 
+  isAdmin, 
+  isLoginDialogOpen, 
+  setIsLoginDialogOpen, 
+  passwordInput, 
+  setPasswordInput, 
+  handleAdminLogin, 
+  handleLogout, 
+  handleImport, 
+  handleDeleteAll,
+  runnersInput,
+  setRunnersInput,
+  resultsInput,
+  setResultsInput,
+  indicesInput,
+  setIndicesInput,
+  topFiveM,
+  topFiveF,
+  vertical = false 
+}: any) => (
+  <div className={`flex ${vertical ? 'flex-col space-y-2' : 'flex-row space-x-2'}`}>
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+          <Medal className="h-4 w-4" />
+          Top 5 Indices
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-[95vw] sm:max-w-md rounded-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-accent" />
+            Top 5 Meilleurs Indices
+          </DialogTitle>
+        </DialogHeader>
+        <Tabs defaultValue="men" className="mt-4">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="men">Masculin</TabsTrigger>
+            <TabsTrigger value="women">Féminin</TabsTrigger>
+          </TabsList>
+          <TabsContent value="men">
+            <TopFiveTable data={topFiveM} />
+          </TabsContent>
+          <TabsContent value="women">
+            <TopFiveTable data={topFiveF} />
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
+
+    {isAdmin ? (
+      <>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+              <FileUp className="h-4 w-4" />
+              Importer
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
+            <DialogHeader>
+              <DialogTitle>Mise à jour des fichiers</DialogTitle>
+              <DialogDescription>Collez le contenu CSV ci-dessous.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-2">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">1. Coureurs</label>
+                <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">2. Résultats</label>
+                <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">3. Indices</label>
+                <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+              </div>
+              <Button onClick={handleImport} className="w-full gap-2 font-bold">
+                <CheckCircle2 className="h-4 w-4" />
+                Confirmer l'importation
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start text-destructive hover:text-destructive`}>
+              <Trash2 className="h-4 w-4" />
+              Supprimer Tout
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="max-w-[90vw] rounded-lg">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Suppression totale</AlertDialogTitle>
+              <AlertDialogDescription>Action irréversible. Voulez-vous continuer ?</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white hover:bg-destructive/90">Confirmer</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <Button variant={vertical ? "outline" : "ghost"} onClick={handleLogout} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+          <LogOut className="h-4 w-4" />
+          Déconnexion
+        </Button>
+      </>
+    ) : (
+      <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
+        <DialogTrigger asChild>
+          <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
+            <Lock className="h-4 w-4" />
+            Admin
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Connexion Admin</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <Input 
+              type="password" 
+              placeholder="Mot de passe" 
+              value={passwordInput} 
+              onChange={(e) => setPasswordInput(e.target.value)} 
+              onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
+            />
+            <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    )}
+  </div>
+);
+
 export default function RaceResultFinder() {
   const { toast } = useToast();
   const [runners, setRunners] = useState<Runner[]>([]);
@@ -81,15 +219,6 @@ export default function RaceResultFinder() {
       if (savedRunners) setRunners(JSON.parse(savedRunners));
       if (savedResults) setResults(JSON.parse(savedResults));
       if (savedIndices) setIndices(JSON.parse(savedIndices));
-      setIsDataLoaded(true);
-    } else {
-      const defaultRunners = "Doe,John,101\nSmith,Alice,102\nBrown,Charlie,103\nGarcia,Maria,104\nWilson,David,105\nTaylor,Emma,106";
-      const defaultResults = "Doe,John,00:45:12,City Run 10k,2023-10-12\nDoe,John,01:32:05,Half Marathon,2023-05-20\nSmith,Alice,00:38:50,City Run 10k,2023-10-12\nBrown,Charlie,00:52:10,Night Trail,2023-09-05\nGarcia,Maria,00:41:30,City Run 10k,2023-10-12\nWilson,David,00:48:00,City Run 10k,2023-10-12\nTaylor,Emma,00:35:15,City Run 10k,2023-10-12";
-      const defaultIndices = "Doe,John,85,m\nSmith,Alice,92,f\nBrown,Charlie,78,m\nGarcia,Maria,88,f\nWilson,David,82,m\nTaylor,Emma,95,f";
-      
-      setRunners(parseRunnersCsv(defaultRunners));
-      setResults(parseResultsCsv(defaultResults));
-      setIndices(parseIndicesCsv(defaultIndices));
       setIsDataLoaded(true);
     }
 
@@ -213,125 +342,25 @@ export default function RaceResultFinder() {
     });
   };
 
-  // Contenu des boutons d'action (rendu en ligne pour éviter les problèmes de focus)
-  const renderActionButtons = (vertical = false) => (
-    <div className={`flex ${vertical ? 'flex-col space-y-2' : 'flex-row space-x-2'}`}>
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
-            <Medal className="h-4 w-4" />
-            Top 5 Indices
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="max-w-[95vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-accent" />
-              Top 5 Meilleurs Indices
-            </DialogTitle>
-          </DialogHeader>
-          <Tabs defaultValue="men" className="mt-4">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="men">Masculin</TabsTrigger>
-              <TabsTrigger value="women">Féminin</TabsTrigger>
-            </TabsList>
-            <TabsContent value="men">
-              <TopFiveTable data={topFiveM} />
-            </TabsContent>
-            <TabsContent value="women">
-              <TopFiveTable data={topFiveF} />
-            </TabsContent>
-          </Tabs>
-        </DialogContent>
-      </Dialog>
-
-      {isAdmin ? (
-        <>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
-                <FileUp className="h-4 w-4" />
-                Importer
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
-              <DialogHeader>
-                <DialogTitle>Mise à jour des fichiers</DialogTitle>
-                <DialogDescription>Collez le contenu CSV ci-dessous.</DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-2">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold">1. Coureurs</label>
-                  <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-[10px]" />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold">2. Résultats</label>
-                  <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-20 font-mono text-[10px]" />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold">3. Indices</label>
-                  <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-20 font-mono text-[10px]" />
-                </div>
-                <Button onClick={handleImport} className="w-full gap-2 font-bold">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Confirmer l'importation
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start text-destructive hover:text-destructive`}>
-                <Trash2 className="h-4 w-4" />
-                Supprimer Tout
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="max-w-[90vw] rounded-lg">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Suppression totale</AlertDialogTitle>
-                <AlertDialogDescription>Action irréversible. Voulez-vous continuer ?</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Annuler</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteAll} className="bg-destructive text-white hover:bg-destructive/90">Confirmer</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-
-          <Button variant={vertical ? "outline" : "ghost"} onClick={handleLogout} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
-            <LogOut className="h-4 w-4" />
-            Déconnexion
-          </Button>
-        </>
-      ) : (
-        <Dialog open={isLoginDialogOpen} onOpenChange={setIsLoginDialogOpen}>
-          <DialogTrigger asChild>
-            <Button variant={vertical ? "outline" : "ghost"} className={`${!vertical && 'text-white hover:bg-white/10'} gap-2 justify-start`}>
-              <Lock className="h-4 w-4" />
-              Admin
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
-            <DialogHeader>
-              <DialogTitle>Connexion Admin</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 py-2">
-              <Input 
-                type="password" 
-                placeholder="Mot de passe" 
-                value={passwordInput} 
-                onChange={(e) => setPasswordInput(e.target.value)} 
-                onKeyDown={(e) => e.key === 'Enter' && handleAdminLogin()}
-                autoFocus={false}
-              />
-              <Button onClick={handleAdminLogin} className="w-full">Se connecter</Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
-    </div>
-  );
+  const buttonProps = {
+    isAdmin,
+    isLoginDialogOpen,
+    setIsLoginDialogOpen,
+    passwordInput,
+    setPasswordInput,
+    handleAdminLogin,
+    handleLogout,
+    handleImport,
+    handleDeleteAll,
+    runnersInput,
+    setRunnersInput,
+    resultsInput,
+    setResultsInput,
+    indicesInput,
+    setIndicesInput,
+    topFiveM,
+    topFiveF
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-body">
@@ -349,7 +378,7 @@ export default function RaceResultFinder() {
             </div>
 
             <div className="hidden md:flex items-center gap-2">
-              {renderActionButtons(false)}
+              <ActionButtons {...buttonProps} vertical={false} />
             </div>
 
             <div className="md:hidden">
@@ -367,7 +396,7 @@ export default function RaceResultFinder() {
                     </SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col gap-4">
-                    {renderActionButtons(true)}
+                    <ActionButtons {...buttonProps} vertical={true} />
                   </div>
                 </SheetContent>
               </Sheet>
