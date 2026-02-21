@@ -53,7 +53,7 @@ const TopFiveTable = ({ data }: { data: any[] }) => (
   </Table>
 );
 
-// COMPOSANT DE CONNEXION ISOLE (pour éviter le bug de focus/sélection)
+// COMPOSANT DE CONNEXION ISOLE
 const LoginDialog = ({ 
   isOpen, 
   onOpenChange, 
@@ -254,7 +254,7 @@ export default function RaceResultFinder() {
     <div className="min-h-screen flex flex-col bg-slate-50 font-body">
       <Toaster />
       
-      {/* DIALOGS - Placed at root to avoid focus issues */}
+      {/* DIALOGS */}
       <LoginDialog 
         isOpen={isLoginDialogOpen} 
         onOpenChange={setIsLoginDialogOpen} 
@@ -511,13 +511,12 @@ export default function RaceResultFinder() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto scrollbar-hide">
-                  <Table className="min-w-[500px] sm:min-w-full">
+                  <Table className="min-w-[400px] sm:min-w-full">
                     <TableHeader className="bg-slate-50/50">
                       <TableRow>
-                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dos.</TableHead>
                         <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Course</TableHead>
                         <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date</TableHead>
-                        <TableHead className="px-4 h-10 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider">Temps</TableHead>
+                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Temps</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -531,18 +530,13 @@ export default function RaceResultFinder() {
                               className={`border-b border-slate-50 hover:bg-slate-50/80 transition-colors ${isHighlighted ? 'bg-[#3f51b5]/5' : ''}`}
                             >
                               <TableCell className="px-4 py-3">
-                                <Badge variant="outline" className="text-[10px] border-slate-200">
-                                  #{res.runner_num_dossard}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="px-4 py-3">
                                 <div className="text-xs font-semibold text-slate-700">{res.nom_de_course}</div>
                                 <div className="text-[10px] text-slate-400 truncate">{res.prenom} {res.nom}</div>
                               </TableCell>
                               <TableCell className="px-4 py-3 text-[10px] text-slate-400 font-mono">
                                 {res.date.replaceAll('-', '/')}
                               </TableCell>
-                              <TableCell className="px-4 py-3 text-right font-mono font-bold text-xs text-[#3f51b5]">
+                              <TableCell className="px-4 py-3 font-mono font-bold text-xs text-[#3f51b5]">
                                 {res.temps}
                               </TableCell>
                             </TableRow>
@@ -550,7 +544,7 @@ export default function RaceResultFinder() {
                         })
                       ) : (
                         <TableRow>
-                          <TableCell colSpan={4} className="text-center py-12 text-slate-400 text-xs">
+                          <TableCell colSpan={3} className="text-center py-12 text-slate-400 text-xs">
                             Aucun résultat disponible.
                           </TableCell>
                         </TableRow>
