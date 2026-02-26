@@ -3,11 +3,12 @@ import { Runner, RaceResult, IndexData } from './types';
 export function parseRunnersCsv(csv: string): Runner[] {
   const lines = csv.split('\n').filter(line => line.trim() !== '');
   return lines.map(line => {
-    const [nom, prenom, num_dossard] = line.split(',').map(s => s.trim());
+    const [nom, prenom, club, num_dossard] = line.split(',').map(s => s.trim());
     return {
       id: `${nom.toLowerCase()}_${prenom.toLowerCase()}`,
       nom,
       prenom,
+      club,
       num_dossard
     };
   });

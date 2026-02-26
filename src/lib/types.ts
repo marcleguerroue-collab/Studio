@@ -2,6 +2,7 @@ export interface Runner {
   id: string; // nom + prenom
   nom: string;
   prenom: string;
+  club?: string;
   num_dossard: string;
 }
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -69,6 +68,7 @@ const LoginDialog = ({
   useEffect(() => {
     if (isOpen) {
       setPassword("");
+      // Petit délai pour assurer que le dialogue est monté avant le focus
       setTimeout(() => inputRef.current?.focus(), 150);
     }
   }, [isOpen]);
@@ -96,6 +96,7 @@ const LoginDialog = ({
             value={password} 
             onChange={(e) => setPassword(e.target.value)} 
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+            className="focus-visible:ring-primary"
           />
           <Button onClick={handleSubmit} className="w-full">Se connecter</Button>
         </div>
@@ -270,7 +271,7 @@ export default function RaceResultFinder() {
           <div className="grid gap-4 py-2">
             <div className="space-y-1">
               <label className="text-xs font-semibold">1. Coureurs</label>
-              <Textarea placeholder="Nom, Prenom, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+              <Textarea placeholder="Nom, Prenom, Club, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-[10px]" />
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold">2. Résultats</label>
@@ -468,9 +469,16 @@ export default function RaceResultFinder() {
                         <p className="text-xl sm:text-3xl font-bold text-slate-900 truncate">
                           {selectedRunner.prenom} {selectedRunner.nom}
                         </p>
-                        <p className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold mt-1">
-                          Dossard #{selectedRunner.num_dossard}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                          <p className="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">
+                            Dossard #{selectedRunner.num_dossard}
+                          </p>
+                          {selectedRunner.club && (
+                            <p className="text-[10px] text-primary uppercase tracking-widest font-black">
+                              {selectedRunner.club}
+                            </p>
+                          )}
+                        </div>
                       </div>
                       <div className="bg-[#3f51b5] h-12 w-12 sm:h-16 sm:w-16 rounded-full flex-shrink-0 flex items-center justify-center shadow-lg">
                          <span className="text-white font-bold text-lg sm:text-2xl">{selectedRunner.num_dossard}</span>
@@ -514,7 +522,7 @@ export default function RaceResultFinder() {
                   <Table className="min-w-[400px] sm:min-w-full">
                     <TableHeader className="bg-slate-50/50">
                       <TableRow>
-                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Course</TableHead>
+                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider w-[120px] sm:w-[200px]">Course</TableHead>
                         <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date</TableHead>
                         <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Temps</TableHead>
                       </TableRow>
@@ -530,7 +538,7 @@ export default function RaceResultFinder() {
                               className={`border-b border-slate-50 hover:bg-slate-50/80 transition-colors ${isHighlighted ? 'bg-[#3f51b5]/5' : ''}`}
                             >
                               <TableCell className="px-4 py-3">
-                                <div className="text-xs font-semibold text-slate-700">{res.nom_de_course}</div>
+                                <div className="text-xs font-semibold text-slate-700 truncate">{res.nom_de_course}</div>
                                 <div className="text-[10px] text-slate-400 truncate">{res.prenom} {res.nom}</div>
                               </TableCell>
                               <TableCell className="px-4 py-3 text-[10px] text-slate-400 font-mono">
