@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -195,13 +196,7 @@ export default function RaceResultFinder() {
   const topFiveF = useMemo(() => getTopFive('f'), [getTopFive]);
 
   const displayResults = useMemo(() => {
-    let list = results.map(res => {
-      const runner = runners.find(r => 
-        r.nom.toLowerCase() === res.nom.toLowerCase() && 
-        r.prenom.toLowerCase() === res.prenom.toLowerCase()
-      );
-      return { ...res, runner_num_dossard: runner?.num_dossard || "?" };
-    });
+    let list = [...results];
 
     if (selectedRunner) {
       list = list.filter(res => 
@@ -211,8 +206,8 @@ export default function RaceResultFinder() {
     }
 
     list.sort((a, b) => b.date.localeCompare(a.date));
-    return list.slice(0, 10);
-  }, [results, runners, selectedRunner]);
+    return list.slice(0, 5); // Afficher seulement les 5 derniers résultats
+  }, [results, selectedRunner]);
 
   const handleImport = () => {
     let imported = false;
@@ -508,7 +503,7 @@ export default function RaceResultFinder() {
               <CardHeader className="py-4 px-4 border-b border-slate-100">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <CardTitle className="text-base font-bold text-slate-900 flex flex-wrap items-center gap-2">
-                    Derniers Résultats
+                    5 Derniers Résultats
                     {selectedRunner && (
                       <Badge className="bg-[#3f51b5] text-white hover:bg-[#3f51b5]/90 border-none px-2 py-0">
                         {selectedRunner.prenom}
@@ -519,10 +514,10 @@ export default function RaceResultFinder() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto scrollbar-hide">
-                  <Table className="min-w-[400px] sm:min-w-full">
+                  <Table className="min-w-[300px] sm:min-w-full">
                     <TableHeader className="bg-slate-50/50">
                       <TableRow>
-                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider w-[120px] sm:w-[200px]">Course</TableHead>
+                        <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider w-[100px] sm:w-[150px]">Course</TableHead>
                         <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date</TableHead>
                         <TableHead className="px-4 h-10 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Temps</TableHead>
                       </TableRow>
@@ -530,21 +525,18 @@ export default function RaceResultFinder() {
                     <TableBody>
                       {displayResults.length > 0 ? (
                         displayResults.map((res) => {
-                          const isHighlighted = selectedRunner && (selectedRunner.nom.toLowerCase() === res.nom.toLowerCase() && selectedRunner.prenom.toLowerCase() === res.prenom.toLowerCase());
-
                           return (
                             <TableRow 
                               key={res.id} 
-                              className={`border-b border-slate-50 hover:bg-slate-50/80 transition-colors ${isHighlighted ? 'bg-[#3f51b5]/5' : ''}`}
+                              className="border-b border-slate-50 hover:bg-slate-50/80 transition-colors"
                             >
                               <TableCell className="px-4 py-3">
                                 <div className="text-xs font-semibold text-slate-700 truncate">{res.nom_de_course}</div>
-                                <div className="text-[10px] text-slate-400 truncate">{res.prenom} {res.nom}</div>
                               </TableCell>
-                              <TableCell className="px-4 py-3 text-[10px] text-slate-400 font-mono">
+                              <TableCell className="px-4 py-3 text-sm text-slate-500 font-mono font-medium">
                                 {res.date.replaceAll('-', '/')}
                               </TableCell>
-                              <TableCell className="px-4 py-3 font-mono font-bold text-xs text-[#3f51b5]">
+                              <TableCell className="px-4 py-3 font-mono font-black text-sm text-[#3f51b5]">
                                 {res.temps}
                               </TableCell>
                             </TableRow>
