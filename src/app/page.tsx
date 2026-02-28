@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/dialog-ui-custom";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,6 +17,60 @@ import { Runner, RaceResult, IndexData } from '@/lib/types';
 import { parseRunnersCsv, parseResultsCsv, parseIndicesCsv } from '@/lib/csv-utils';
 import { useToast } from '@/hooks/use-toast';
 import { Toaster } from '@/components/ui/toaster';
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+// Composant de dialogue simplifié pour éviter les problèmes de focus/sélection
+const LoginDialog = ({ 
+  isOpen, 
+  onOpenChange, 
+  onLogin 
+}: { 
+  isOpen: boolean, 
+  onOpenChange: (open: boolean) => void,
+  onLogin: () => void 
+}) => {
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = () => {
+    if (password === "Sulniac56!") {
+      onLogin();
+      onOpenChange(false);
+      setPassword("");
+    } else {
+      alert("Mot de passe incorrect");
+    }
+  };
+
+  return (
+    <DialogPrimitive.Root open={isOpen} onOpenChange={onOpenChange}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80 animate-in fade-in" />
+        <DialogPrimitive.Content className="fixed left-[50%] top-[50%] z-50 grid w-full max-w-[90vw] sm:max-w-xs translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 duration-200">
+          <div className="flex flex-col space-y-1.5 text-center sm:text-left">
+            <h2 className="text-lg font-semibold">Connexion Admin</h2>
+          </div>
+          <div className="space-y-4 py-2">
+            <input 
+              type="password" 
+              placeholder="Mot de passe" 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+              onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+            <Button onClick={handleSubmit} className="w-full">Se connecter</Button>
+          </div>
+          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+            <X className="h-4 w-4" />
+            <span className="sr-only">Fermer</span>
+          </DialogPrimitive.Close>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+};
 
 // Composant stable pour le Top 5
 const TopFiveTable = ({ data }: { data: any[] }) => (
@@ -52,59 +106,6 @@ const TopFiveTable = ({ data }: { data: any[] }) => (
     </TableBody>
   </Table>
 );
-
-// COMPOSANT DE CONNEXION ISOLE
-const LoginDialog = ({ 
-  isOpen, 
-  onOpenChange, 
-  onLogin 
-}: { 
-  isOpen: boolean, 
-  onOpenChange: (open: boolean) => void,
-  onLogin: () => void 
-}) => {
-  const [password, setPassword] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setPassword("");
-      // Petit délai pour assurer que le dialogue est monté avant le focus
-      setTimeout(() => inputRef.current?.focus(), 150);
-    }
-  }, [isOpen]);
-
-  const handleSubmit = () => {
-    if (password === "Sulniac56!") {
-      onLogin();
-      onOpenChange(false);
-    } else {
-      alert("Mot de passe incorrect");
-    }
-  };
-
-  return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[90vw] sm:max-w-xs rounded-lg">
-        <DialogHeader>
-          <DialogTitle>Connexion Admin</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-2">
-          <Input 
-            ref={inputRef}
-            type="password" 
-            placeholder="Mot de passe" 
-            value={password} 
-            onChange={(e) => setPassword(e.target.value)} 
-            onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-            className="focus-visible:ring-primary"
-          />
-          <Button onClick={handleSubmit} className="w-full">Se connecter</Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-};
 
 export default function RaceResultFinder() {
   const { toast } = useToast();
@@ -205,8 +206,20 @@ export default function RaceResultFinder() {
       );
     }
 
-    list.sort((a, b) => b.date.localeCompare(a.date));
-    return list.slice(0, 5); // Afficher seulement les 5 derniers résultats
+    // Tri par date de la plus récente à la plus ancienne (Format JJ/MM/AAAA)
+    list.sort((a, b) => {
+      const parseDate = (d: string) => {
+        const parts = d.split('/');
+        if (parts.length === 3) {
+          const [day, month, year] = parts.map(Number);
+          return new Date(year, month - 1, day).getTime();
+        }
+        return 0;
+      };
+      return parseDate(b.date) - parseDate(a.date);
+    });
+
+    return list.slice(0, 5);
   }, [results, selectedRunner]);
 
   const handleImport = () => {
@@ -250,62 +263,78 @@ export default function RaceResultFinder() {
     <div className="min-h-screen flex flex-col bg-slate-50 font-body">
       <Toaster />
       
-      {/* DIALOGS */}
+      {/* DIALOG DE CONNEXION STABLE */}
       <LoginDialog 
         isOpen={isLoginDialogOpen} 
         onOpenChange={setIsLoginDialogOpen} 
         onLogin={handleAdminLoginSuccess} 
       />
 
-      <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
-        <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Mise à jour des fichiers</DialogTitle>
-            <DialogDescription>Collez le contenu CSV ci-dessous.</DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-2">
-            <div className="space-y-1">
-              <label className="text-xs font-semibold">1. Coureurs</label>
-              <Textarea placeholder="Nom, Prenom, Club, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+      {/* DIALOG D'IMPORTATION */}
+      <DialogPrimitive.Root open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80 animate-in fade-in" />
+          <DialogPrimitive.Content className="fixed left-[50%] top-[50%] z-50 grid w-full max-w-[95vw] sm:max-w-2xl translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg sm:rounded-lg max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
+            <div className="flex flex-col space-y-1.5 text-center sm:text-left">
+              <h2 className="text-lg font-semibold">Mise à jour des fichiers</h2>
+              <p className="text-sm text-muted-foreground">Collez le contenu CSV ci-dessous.</p>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold">2. Résultats</label>
-              <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+            <div className="grid gap-4 py-2">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">1. Coureurs</label>
+                <Textarea placeholder="Nom, Prenom, Club, Dossard" value={runnersInput} onChange={e => setRunnersInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">2. Résultats</label>
+                <Textarea placeholder="Nom, Prenom, Temps, Course, Date" value={resultsInput} onChange={e => setResultsInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold">3. Indices</label>
+                <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-20 font-mono text-[10px]" />
+              </div>
+              <Button onClick={handleImport} className="w-full gap-2 font-bold">
+                <CheckCircle2 className="h-4 w-4" />
+                Confirmer l'importation
+              </Button>
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold">3. Indices</label>
-              <Textarea placeholder="Nom, Prenom, Indice, Sexe" value={indicesInput} onChange={e => setIndicesInput(e.target.value)} className="h-20 font-mono text-[10px]" />
-            </div>
-            <Button onClick={handleImport} className="w-full gap-2 font-bold">
-              <CheckCircle2 className="h-4 w-4" />
-              Confirmer l'importation
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+            <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+              <X className="h-4 w-4" />
+              <span className="sr-only">Fermer</span>
+            </DialogPrimitive.Close>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
 
-      <Dialog open={isTop5DialogOpen} onOpenChange={setIsTop5DialogOpen}>
-        <DialogContent className="max-w-[95vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-accent" />
-              Top 5 Meilleurs Indices
-            </DialogTitle>
-          </DialogHeader>
-          <Tabs defaultValue="men" className="mt-4">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="men">Masculin</TabsTrigger>
-              <TabsTrigger value="women">Féminin</TabsTrigger>
-            </TabsList>
-            <TabsContent value="men">
-              <TopFiveTable data={topFiveM} />
-            </TabsContent>
-            <TabsContent value="women">
-              <TopFiveTable data={topFiveF} />
-            </TabsContent>
-          </Tabs>
-        </DialogContent>
-      </Dialog>
+      {/* DIALOG TOP 5 */}
+      <DialogPrimitive.Root open={isTop5DialogOpen} onOpenChange={setIsTop5DialogOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80 animate-in fade-in" />
+          <DialogPrimitive.Content className="fixed left-[50%] top-[50%] z-50 grid w-full max-w-[95vw] sm:max-w-md translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg sm:rounded-lg animate-in zoom-in-95 duration-200">
+            <div className="flex flex-col space-y-1.5 text-center sm:text-left">
+              <h2 className="text-lg font-semibold flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-accent" />
+                Top 5 Meilleurs Indices
+              </h2>
+            </div>
+            <Tabs defaultValue="men" className="mt-4">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="men">Masculin</TabsTrigger>
+                <TabsTrigger value="women">Féminin</TabsTrigger>
+              </TabsList>
+              <TabsContent value="men">
+                <TopFiveTable data={topFiveM} />
+              </TabsContent>
+              <TabsContent value="women">
+                <TopFiveTable data={topFiveF} />
+              </TabsContent>
+            </Tabs>
+            <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+              <X className="h-4 w-4" />
+              <span className="sr-only">Fermer</span>
+            </DialogPrimitive.Close>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
       
       {/* Header */}
       <header className="bg-[#3f51b5] text-white py-3 px-4 shadow-md sticky top-0 z-50">
