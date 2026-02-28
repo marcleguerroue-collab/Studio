@@ -30,4 +30,4 @@ Pour voir votre site fonctionner sur internet gratuitement :
 5. **C'est tout !** Ils vous donneront une adresse (ex: `mon-projet.vercel.app`) pour tester votre site.
 
 ---
-**Note :** Le mot de passe de l'interface admin est `Sulniac56!`.
+**Note :** Le mot de passe de l'interface admin est `Sulniac56!`."# studio" 
